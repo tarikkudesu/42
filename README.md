@@ -7,6 +7,24 @@ A cross-platform **Hybrid Web + Electron** (`server.ts` + Electron + React + Typ
 3. **Session Cleaner** (ported from `RowanSe7en/04P_Kleenex`): Main-process scanner for system/dev caches and browser/VS Code cache directories with mandatory confirmation before deletion.
 4. **Salah Reminders**: Daily prayer schedule (`Fajr`, `Dhuhr`, `Asr`, `Maghrib`, `Isha`) via the Aladhan API with offline caching, configurable location/method/pre-alert offset, native OS notifications, and system tray keep-alive when closed.
 
+# Install 42 Custom UI - V2.0.0
+
+Use with your own 42 API keys, comfigurable from the in app settings.
+
+```bash
+curl -fsSL https://github.com/tarikkudesu/42/releases/download/2.0.0/42 -o 42 && chmod +x ./42
+./42
+```
+
+# Install 42 Minimal UI - V1.0.0
+
+Use with your own 42 API keys, comfigurable from the in app settings.
+
+```bash
+curl -fsSL https://github.com/tarikkudesu/42/releases/download/1.0.0/42 -o 42 && chmod +x ./42
+./42
+```
+
 ## Environment Variables
 
 Copy `.env.example` to `.env` and fill in your 42 Intra OAuth application credentials (kept strictly on the `server.ts` backend / Electron main process):
