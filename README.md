@@ -1,13 +1,13 @@
 # Your 42 companion — Desktop Suite
 
-A cross-platform **Hybrid Web + Electron** (`server.ts` + Electron + React + TypeScript) dashboard combining four tools into one unified interface:
+A 42 Desktop dashboard combining four tools into one unified interface:
 
-1. **XP Calculator & RNCP Dashboard** (ported from `lucas-ht/42calculator`): Simulates 42cursus project grades, `+4.2%` coalition bonuses, level interpolation, and RNCP 6/7 title requirements.
-2. **42 Leaderboard** (ported from `Mohammed-Maghri/The-Official-New-Leets`): Campus, cursus, cohort year/month rankings, search, and workstation seat filtering via `/v2/cursus_users`.
-3. **Session Cleaner** (ported from `RowanSe7en/04P_Kleenex`): Main-process scanner for system/dev caches and browser/VS Code cache directories with mandatory confirmation before deletion.
-4. **Salah Reminders**: Daily prayer schedule (`Fajr`, `Dhuhr`, `Asr`, `Maghrib`, `Isha`) via the Aladhan API with offline caching, configurable location/method/pre-alert offset, native OS notifications, and system tray keep-alive when closed.
+1. **XP Calculator & RNCP Dashboard**
+2. **42 Leaderboard**
+3. **Session Cleaner**
+4. **Salah Reminders**
 
-# Install 42 Custom UI - V2.1.0
+# Install 42 - V2.1.0 - Custom UI
 
 Use with your own 42 API keys, comfigurable from the in app settings.
 
@@ -18,7 +18,7 @@ curl -fsSL https://github.com/tarikkudesu/42/releases/download/2.1.0/42 -o 42 &&
 
 ![Install 42 Custom UI - V2.1.0](V2.1.0.png)
 
-# Install 42 Minimal UI - V1.0.0
+# Install 42 - V1.0.0 - Minimal UI
 
 Use with your own 42 API keys, comfigurable from the in app settings.
 
@@ -28,6 +28,9 @@ curl -fsSL https://github.com/tarikkudesu/42/releases/download/1.0.0/42 -o 42 &&
 ```
 
 ![Install 42 Custom UI - V1.0.0](V1.0.0.png)
+
+
+# Build & Dev
 
 ## Environment Variables
 
