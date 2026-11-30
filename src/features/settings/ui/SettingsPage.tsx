@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyRound, LogIn, LogOut, Trash2 } from 'lucide-react';
 import type { AppSettings, Auth42Status, ThemeMode } from '../../../shared/ipc/channels';
 import { getAppBridge } from '../../../shared/services/bridge';
+import { useAvatarImage } from '../../../shared/services/avatar';
 import { Button, Card, CardHeader, PageHeader, StatusTag } from '../../../shared/ui';
 import { CAMPUS_OPTIONS, CURSUS_OPTIONS } from '../../leaderboard/types';
 
@@ -20,8 +21,9 @@ export function SettingsPage({ settings, authStatus, onUpdateSettings, onAuthCha
 	const [savingCreds, setSavingCreds] = useState(false);
 	const [clientId, setClientId] = useState('');
 	const [clientSecret, setClientSecret] = useState('');
-	const [redirectUri, setRedirectUri] = useState('');
+	const [redirectUri, setRedirectUri] = useState('http://localhost:3000/api/auth42/callback');
 	const [avatarFailed, setAvatarFailed] = useState(false);
+	const avatarImage = useAvatarImage(authStatus.avatarUrl);
 
 	const handleLogin = async () => {
 		setBusy(true);
@@ -138,9 +140,9 @@ export function SettingsPage({ settings, authStatus, onUpdateSettings, onAuthCha
 					<div className="space-y-3 p-4">
 						{authStatus.authenticated && authStatus.login && (
 							<div className="flex items-center gap-3">
-								{authStatus.avatarUrl && !avatarFailed ? (
+								{avatarImage && !avatarFailed ? (
 									<img
-										src={authStatus.avatarUrl}
+										src={avatarImage}
 										alt={authStatus.login}
 										referrerPolicy="no-referrer"
 										onError={() => setAvatarFailed(true)}

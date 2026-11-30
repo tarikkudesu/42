@@ -7,6 +7,7 @@ import { SettingsPage } from './features/settings/ui/SettingsPage';
 import { XpRncpPage } from './features/xp-rncp/ui/XpRncpPage';
 import type { AppSettings, Auth42Status, FeatureRoute, FortyTwoCursusSnapshot, SalahSettings } from './shared/ipc/channels';
 import { getAppBridge } from './shared/services/bridge';
+import { useAvatarImage } from './shared/services/avatar';
 import { DiamondBullet, FourPointStar } from './shared/ui';
 
 const NAV_ITEMS: { id: FeatureRoute; label: string }[] = [
@@ -84,6 +85,7 @@ export default function App() {
 
 	const activeLogin = lookedUpLogin || remoteCursus?.login || authStatus.login || null;
 	const activeAvatarUrl = remoteCursus?.avatarUrl ?? authStatus.avatarUrl ?? null;
+	const activeAvatarImage = useAvatarImage(activeAvatarUrl);
 
 	useEffect(() => {
 		setSidebarAvatarFailed(false);
@@ -223,9 +225,9 @@ export default function App() {
 
 				<div className="flex items-center justify-between gap-2 border-t border-[var(--border-sidebar)] px-4 py-3.5">
 					<div className="flex min-w-0 items-center gap-2.5">
-						{activeAvatarUrl && !sidebarAvatarFailed ? (
+						{activeAvatarImage && !sidebarAvatarFailed ? (
 							<img
-								src={activeAvatarUrl}
+								src={activeAvatarImage}
 								alt={activeLogin || '42 user'}
 								referrerPolicy="no-referrer"
 								onError={() => setSidebarAvatarFailed(true)}

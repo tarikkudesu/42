@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { Auth42Status, FortyTwoCursusSnapshot, FortyTwoUserProjectRecord } from '../../../shared/ipc/channels';
 import { getAppBridge } from '../../../shared/services/bridge';
+import { useAvatarImage } from '../../../shared/services/avatar';
 import { Button, Card, CardHeader, DiamondBullet, PageHeader, StatusTag } from '../../../shared/ui';
 import {
 	buildCalculatorSimulation,
@@ -60,6 +61,7 @@ export function XpRncpPage({
 	const [expandedRncpIds, setExpandedRncpIds] = useState<Record<string, boolean>>({});
 	const [showBaseXpCol, setShowBaseXpCol] = useState(true);
 	const [avatarFailed, setAvatarFailed] = useState(false);
+	const avatarImage = useAvatarImage(remoteCursus?.avatarUrl || authStatus.avatarUrl);
 
 	useEffect(() => {
 		setAvatarFailed(false);
@@ -375,9 +377,9 @@ export function XpRncpPage({
 				<Card className="p-4">
 					<div className="flex flex-wrap items-center justify-between gap-4">
 						<div className="flex items-center gap-3">
-							{(remoteCursus.avatarUrl || authStatus.avatarUrl) && !avatarFailed ? (
+							{avatarImage && !avatarFailed ? (
 								<img
-									src={remoteCursus.avatarUrl || authStatus.avatarUrl || ''}
+									src={avatarImage}
 									alt={displayedLogin || '42 student'}
 									referrerPolicy="no-referrer"
 									onError={() => setAvatarFailed(true)}

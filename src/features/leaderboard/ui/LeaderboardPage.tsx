@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, RefreshCw, Search } from 'lucide-react';
 import type { AppSettings, Auth42Status, LeaderboardEntry, LeaderboardQuery, LeaderboardResponse } from '../../../shared/ipc/channels';
 import { Button, Card, FourPointStar, PageHeader, StatusTag } from '../../../shared/ui';
 import { fetchLeaderboardData } from '../services/leaderboardService';
+import { useAvatarImage } from '../../../shared/services/avatar';
 import { CAMPUS_OPTIONS, CURSUS_OPTIONS, MONTH_OPTIONS, YEAR_OPTIONS } from '../types';
 
 interface LeaderboardPageProps {
@@ -313,8 +314,10 @@ export function LeaderboardPage({ settings, authStatus, onUserRankDetected }: Le
 
 function StudentAvatar({ login, avatarUrl }: { login: string; avatarUrl: string | null }) {
 	const [failed, setFailed] = useState(false);
+	const avatarImage = useAvatarImage(avatarUrl);
+	useEffect(() => setFailed(false), [avatarUrl]);
 
-	if (!avatarUrl || failed) {
+	if (!avatarImage || failed) {
 		return (
 			<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--bg-subtle)] font-display text-[11px] font-semibold uppercase text-[var(--accent)]">
 				{login.slice(0, 2)}
@@ -324,7 +327,7 @@ function StudentAvatar({ login, avatarUrl }: { login: string; avatarUrl: string 
 
 	return (
 		<img
-			src={avatarUrl}
+			src={avatarImage}
 			alt={login}
 			loading="lazy"
 			decoding="async"

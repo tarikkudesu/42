@@ -239,6 +239,12 @@ const browserFallbackBridge: AppBridgeAPI = {
 			clientIdMasked: null,
 		};
 	},
+	async getAvatarImage(url) {
+		const res = await fetch(`/api/auth42/avatar?url=${encodeURIComponent(url)}`);
+		if (!res.ok) return null;
+		const payload = (await res.json()) as { dataUrl?: string };
+		return payload.dataUrl ?? null;
+	},
 	async loginWith42() {
 		const status = await browserFallbackBridge.getAuthStatus();
 		if (!status.configured) {

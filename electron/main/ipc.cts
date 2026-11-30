@@ -10,6 +10,7 @@ import {
 import { executeCleanTargets, scanCleanTargets } from './cleaner.cjs';
 import {
   clear42Credentials,
+  getAvatarImage,
   fetchLeaderboard,
   getAuthStatus,
   getUserCursus,
@@ -63,6 +64,11 @@ export function registerIpcHandlers(getMainWindow: () => BrowserWindow | null): 
   });
 
   ipcMain.handle(IPC_CHANNELS.AUTH_42_CLEAR_CREDENTIALS, () => clear42Credentials());
+
+  ipcMain.handle(IPC_CHANNELS.AUTH_42_AVATAR, (_event, url: unknown) => {
+    if (typeof url !== 'string') return null;
+    return getAvatarImage(url);
+  });
 
   ipcMain.handle(IPC_CHANNELS.XP_GET_CURSUS, (_event, forceRefresh: unknown) =>
     getUserCursus(forceRefresh === true),
