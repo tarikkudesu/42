@@ -7,7 +7,7 @@ import { SettingsPage } from './features/settings/ui/SettingsPage';
 import { XpRncpPage } from './features/xp-rncp/ui/XpRncpPage';
 import type { AppSettings, Auth42Status, FeatureRoute, FortyTwoCursusSnapshot, SalahSettings } from './shared/ipc/channels';
 import { getAppBridge } from './shared/services/bridge';
-import { SquareNode } from './shared/ui';
+import { DiamondBullet, FourPointStar } from './shared/ui';
 
 const NAV_ITEMS: { id: FeatureRoute; label: string }[] = [
 	{ id: 'overview', label: 'OVERVIEW' },
@@ -177,14 +177,21 @@ export default function App() {
 	};
 
 	return (
-		<div className="flex h-screen w-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-			{/* Left Text-Only Sidebar Navigation */}
-			<aside className="flex w-56 shrink-0 flex-col border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
-				<div className="flex h-14 items-center border-b border-[var(--border-hairline)] px-6">
-					<span className="font-serif text-base font-semibold tracking-tight text-[var(--text-primary)]">42 Workspace</span>
+		<div className="relative flex h-screen w-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+			{/* Left Flat Slate-Navy Vertical Menu */}
+			<aside className="relative flex w-60 shrink-0 flex-col border-r border-[var(--border-sidebar)] bg-[var(--bg-sidebar)] text-[var(--text-sidebar)]">
+				<div className="flex h-16 items-center gap-2.5 border-b border-[var(--border-sidebar)] px-5">
+					<span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--bg-sidebar-elevated)]">
+						<FourPointStar size={12} />
+					</span>
+					<div className="min-w-0">
+						<span className="block truncate font-display text-base font-semibold tracking-wider text-[var(--text-sidebar)]">
+							42 Workspace
+						</span>
+					</div>
 				</div>
 
-				<nav aria-label="Primary navigation" className="flex-1 space-y-1 px-4 py-6">
+				<nav aria-label="Primary navigation" className="flex-1 space-y-1.5 px-3.5 py-6">
 					{NAV_ITEMS.map((item) => {
 						const active = route === item.id;
 						return (
@@ -192,19 +199,19 @@ export default function App() {
 								key={item.id}
 								type="button"
 								onClick={() => setRoute(item.id)}
-								className={`group flex w-full items-center gap-3 px-2 py-2 text-left font-mono text-[11px] uppercase tracking-[0.1em] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+								className={`group flex w-full cursor-pointer items-center gap-3 rounded-full border px-3.5 py-2.5 text-left font-sans text-[11px] font-semibold uppercase tracking-[0.12em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] ${
 									active
-										? 'font-semibold text-[var(--accent)]'
-										: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+										? 'border-[var(--gold)] bg-[var(--bg-sidebar-elevated)] text-[var(--gold)]'
+										: 'border-transparent text-[var(--text-sidebar-muted)] hover:bg-[var(--bg-sidebar-elevated)] hover:text-[var(--text-sidebar)]'
 								}`}
 							>
-								<span className="flex w-2 items-center justify-center">
+								<span className="flex w-3 items-center justify-center">
 									{active ? (
-										<SquareNode size={6} />
+										<DiamondBullet accent size={9} />
 									) : (
 										<span
 											aria-hidden="true"
-											className="inline-block h-[4px] w-[4px] bg-transparent transition-colors group-hover:bg-[var(--border-dashed)]"
+											className="inline-block h-1.5 w-1.5 rotate-45 border border-[var(--gold)] opacity-45 group-hover:opacity-100"
 										/>
 									)}
 								</span>
@@ -214,19 +221,23 @@ export default function App() {
 					})}
 				</nav>
 
-				<div className="flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] px-6 py-3.5">
-					<div className="flex min-w-0 items-center gap-2">
-						{activeAvatarUrl && !sidebarAvatarFailed && (
+				<div className="flex items-center justify-between gap-2 border-t border-[var(--border-sidebar)] px-4 py-3.5">
+					<div className="flex min-w-0 items-center gap-2.5">
+						{activeAvatarUrl && !sidebarAvatarFailed ? (
 							<img
 								src={activeAvatarUrl}
 								alt={activeLogin || '42 user'}
 								referrerPolicy="no-referrer"
 								onError={() => setSidebarAvatarFailed(true)}
-								className="h-5 w-5 shrink-0 border border-[var(--border-hairline)] object-cover"
+								className="h-6 w-6 shrink-0 rounded-full border border-[var(--gold)] object-cover"
 							/>
+						) : (
+							<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--bg-sidebar-elevated)]">
+								<FourPointStar size={9} />
+							</span>
 						)}
-						<span className="truncate font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
-							{activeLogin || 'LOCAL'}
+						<span className="truncate font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-sidebar-muted)]">
+							{activeLogin || 'TRAVELER'}
 						</span>
 					</div>
 					<button
@@ -237,15 +248,16 @@ export default function App() {
 							})
 						}
 						aria-label={settings.theme === 'light' ? 'Enable dark theme' : 'Enable light theme'}
-						className="border border-[var(--border-hairline)] bg-[var(--bg-chip)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-primary)] transition-colors hover:bg-[var(--text-primary)] hover:text-[var(--bg-canvas)] whitespace-nowrap"
+						className="cream-pill inline-flex cursor-pointer items-center gap-1.5 px-3 py-1 font-sans text-[10px] font-semibold uppercase tracking-[0.1em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
 					>
-						{settings.theme === 'light' ? 'DARK' : 'LIGHT'}
+						<FourPointStar size={8} />
+						<span>{settings.theme === 'light' ? 'DARK' : 'LIGHT'}</span>
 					</button>
 				</div>
 			</aside>
 
 			{/* Main Content Canvas */}
-			<main className="min-w-0 flex-1 overflow-y-auto bg-[var(--bg-canvas)] px-6 py-8 lg:px-12 lg:py-10">
+			<main className="canvas-texture min-w-0 flex-1 overflow-y-auto px-6 py-7 lg:px-12 lg:py-9">
 				<div className="mx-auto max-w-5xl">
 					{route === 'overview' && (
 						<OverviewPage

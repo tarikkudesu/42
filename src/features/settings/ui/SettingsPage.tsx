@@ -144,10 +144,10 @@ export function SettingsPage({ settings, authStatus, onUpdateSettings, onAuthCha
 										alt={authStatus.login}
 										referrerPolicy="no-referrer"
 										onError={() => setAvatarFailed(true)}
-										className="h-9 w-9 rounded-[4px] border border-[var(--border-default)] object-cover"
+										className="h-10 w-10 rounded-full border border-[var(--gold)] object-cover"
 									/>
 								) : (
-									<div className="flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-subtle)] font-mono text-xs font-semibold uppercase text-[var(--text-secondary)]">
+									<div className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--bg-subtle)] font-display text-xs font-semibold uppercase text-[var(--accent)]">
 										{authStatus.login.slice(0, 2)}
 									</div>
 								)}
@@ -217,7 +217,7 @@ export function SettingsPage({ settings, authStatus, onUpdateSettings, onAuthCha
 									value={clientId}
 									onChange={(e) => setClientId(e.target.value)}
 									placeholder={authStatus.clientIdMasked ? `Saved: ${authStatus.clientIdMasked}` : 'u-s4t2ud-...'}
-									className="mt-1 h-9 w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+									className="mt-1 h-9 w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3.5 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--gold)] focus:outline-none"
 								/>
 							</div>
 
@@ -233,7 +233,7 @@ export function SettingsPage({ settings, authStatus, onUpdateSettings, onAuthCha
 									value={clientSecret}
 									onChange={(e) => setClientSecret(e.target.value)}
 									placeholder={authStatus.configured ? '•••••••••••••••••••• (stored on host)' : 's-s4t2ud-...'}
-									className="mt-1 h-9 w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+									className="mt-1 h-9 w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3.5 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--gold)] focus:outline-none"
 								/>
 							</div>
 						</div>
@@ -249,7 +249,7 @@ export function SettingsPage({ settings, authStatus, onUpdateSettings, onAuthCha
 								value={redirectUri}
 								onChange={(e) => setRedirectUri(e.target.value)}
 								placeholder="http://localhost:3000/api/auth42/callback"
-								className="mt-1 h-9 w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+								className="mt-1 h-9 w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3.5 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--gold)] focus:outline-none"
 							/>
 						</div>
 
@@ -285,7 +285,7 @@ export function SettingsPage({ settings, authStatus, onUpdateSettings, onAuthCha
 							<select
 								value={settings.defaultCampusId}
 								onChange={(e) => void onUpdateSettings({ defaultCampusId: Number(e.target.value) })}
-								className="mt-1 h-9 w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+								className="mt-1 h-9 w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--gold)] focus:outline-none"
 							>
 								{CAMPUS_OPTIONS.map((c) => (
 									<option key={c.id} value={c.id}>
@@ -299,7 +299,7 @@ export function SettingsPage({ settings, authStatus, onUpdateSettings, onAuthCha
 							<select
 								value={settings.defaultCursusId}
 								onChange={(e) => void onUpdateSettings({ defaultCursusId: Number(e.target.value) })}
-								className="mt-1 h-9 w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+								className="mt-1 h-9 w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--gold)] focus:outline-none"
 							>
 								{CURSUS_OPTIONS.map((c) => (
 									<option key={c.id} value={c.id}>

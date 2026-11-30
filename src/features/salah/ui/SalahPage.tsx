@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Bell, MapPin, RefreshCw } from 'lucide-react';
 import type { AppSettings, SalahCalculationMethod, SalahScheduleResult, SalahSettings } from '../../../shared/ipc/channels';
 import { getAppBridge, isElectronHost } from '../../../shared/services/bridge';
-import { Button, Card, CardHeader, PageHeader, StatusTag } from '../../../shared/ui';
+import { Button, Card, CardHeader, DiamondBullet, PageHeader, StatusTag } from '../../../shared/ui';
 import { formatCountdown } from '../../../shared/utils/format';
 import { computeNextPrayer, getBrowserNotificationLabel, loadSalahSchedule, playSalahChime } from '../services/salahService';
 import { SALAH_METHODS } from '../types';
@@ -98,11 +98,11 @@ export function SalahPage({ settings, onUpdateSalahSettings }: SalahPageProps) {
 			<Card className="p-5">
 				<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 					<div>
-						<span className="text-xs font-medium text-[var(--text-secondary)]">
+						<span className="font-sans text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">
 							Next Prayer · {schedule?.city ?? form.city}, {schedule?.country ?? form.country}
 						</span>
 						<div className="mt-1 flex items-baseline gap-3">
-							<span className="text-2xl font-semibold text-[var(--text-primary)]">
+							<span className="font-display text-2xl font-semibold text-[var(--text-primary)]">
 								{nextSummary.next ? nextSummary.next.name : 'Loading...'}
 							</span>
 							{nextSummary.next && (
@@ -114,7 +114,9 @@ export function SalahPage({ settings, onUpdateSalahSettings }: SalahPageProps) {
 					</div>
 
 					<div className="text-left sm:text-right">
-						<span className="text-xs text-[var(--text-muted)]">Time Remaining</span>
+						<span className="font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">
+							Time Remaining
+						</span>
 						<p className="mt-1 font-mono text-2xl font-semibold text-[var(--accent)] tabular-nums">
 							{nextSummary.next ? formatCountdown(nextSummary.next.timestamp, nowMs) : '--:--:--'}
 						</p>
@@ -138,20 +140,19 @@ export function SalahPage({ settings, onUpdateSalahSettings }: SalahPageProps) {
 					{schedule?.error && schedule.prayers.length === 0 ? (
 						<div className="p-6 text-sm text-[var(--status-danger)]">{schedule.error}</div>
 					) : (
-						<div className="divide-y divide-[var(--border-default)]">
+						<div className="divide-y divide-[var(--border-hairline)]">
 							{(schedule?.prayers ?? []).map((prayer) => {
 								const isNext = nextSummary.next?.name === prayer.name && prayer.timestamp > nowMs;
 								const passed = prayer.timestamp <= nowMs;
 								return (
 									<div
 										key={prayer.name}
-										className={`flex items-center justify-between px-4 py-3.5 ${
-											isNext ? 'bg-[var(--accent-subtle)]' : ''
-										}`}
+										className={`flex items-center justify-between px-5 py-3.5 ${isNext ? 'bg-hatch-muted' : ''}`}
 									>
 										<div className="flex items-center gap-3">
+											<DiamondBullet accent={isNext} size={7} />
 											<span
-												className={`text-sm font-medium ${
+												className={`font-display text-sm font-semibold ${
 													isNext
 														? 'text-[var(--accent)]'
 														: passed
@@ -161,9 +162,9 @@ export function SalahPage({ settings, onUpdateSalahSettings }: SalahPageProps) {
 											>
 												{prayer.name}
 											</span>
-											{isNext && <StatusTag tone="accent">Upcoming</StatusTag>}
+											{isNext && <StatusTag tone="gold">Upcoming</StatusTag>}
 										</div>
-										<span className="font-mono text-sm font-medium text-[var(--text-primary)] tabular-nums">
+										<span className="font-mono text-sm font-semibold text-[var(--text-primary)] tabular-nums">
 											{prayer.time24}
 										</span>
 									</div>
@@ -180,13 +181,13 @@ export function SalahPage({ settings, onUpdateSalahSettings }: SalahPageProps) {
 						<div>
 							<label className="block text-xs font-medium text-[var(--text-secondary)]">City</label>
 							<div className="relative mt-1">
-								<MapPin className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+								<MapPin className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--accent)]" />
 								<input
 									type="text"
 									required
 									value={form.city}
 									onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
-									className="h-9 w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] pr-3 pl-8 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+									className="h-9 w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] pr-3.5 pl-8 text-xs text-[var(--text-primary)] focus:border-[var(--gold)] focus:outline-none"
 								/>
 							</div>
 						</div>
@@ -198,7 +199,7 @@ export function SalahPage({ settings, onUpdateSalahSettings }: SalahPageProps) {
 								required
 								value={form.country}
 								onChange={(e) => setForm((p) => ({ ...p, country: e.target.value }))}
-								className="mt-1 h-9 w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+								className="mt-1 h-9 w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3.5 text-xs text-[var(--text-primary)] focus:border-[var(--gold)] focus:outline-none"
 							/>
 						</div>
 
@@ -212,7 +213,7 @@ export function SalahPage({ settings, onUpdateSalahSettings }: SalahPageProps) {
 										method: Number(e.target.value) as SalahCalculationMethod,
 									}))
 								}
-								className="mt-1 h-9 w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+								className="mt-1 h-9 w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--gold)] focus:outline-none"
 							>
 								{SALAH_METHODS.map((m) => (
 									<option key={m.id} value={m.id}>
@@ -235,7 +236,7 @@ export function SalahPage({ settings, onUpdateSalahSettings }: SalahPageProps) {
 										notifyBeforeMinutes: Math.max(0, Math.min(60, Number(e.target.value) || 0)),
 									}))
 								}
-								className="mt-1 h-9 w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
+								className="mt-1 h-9 w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3.5 text-xs text-[var(--text-primary)] tabular-nums focus:border-[var(--gold)] focus:outline-none"
 							/>
 						</div>
 

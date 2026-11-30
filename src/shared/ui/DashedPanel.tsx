@@ -1,4 +1,5 @@
 import React from 'react';
+import { CornerOrnaments, FourPointStar } from './Ornaments';
 
 interface DashedPanelProps {
 	children: React.ReactNode;
@@ -8,9 +9,13 @@ interface DashedPanelProps {
 
 export function DashedPanel({ children, className = '', label }: DashedPanelProps) {
 	return (
-		<section className={`border border-dashed border-[var(--border-dashed)] bg-[var(--bg-canvas)] p-5 ${className}`}>
+		<section className={`ornate-panel p-5 ${className}`}>
+			<CornerOrnaments />
 			{label && (
-				<div className="mb-3 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">{label}</div>
+				<div className="mb-3 flex items-center gap-2 border-b border-[var(--border-hairline)] pb-2">
+					<FourPointStar size={9} />
+					<span className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">{label}</span>
+				</div>
 			)}
 			{children}
 		</section>

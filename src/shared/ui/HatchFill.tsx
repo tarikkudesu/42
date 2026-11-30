@@ -31,7 +31,7 @@ export function HatchFill({
 	value,
 	max = 100,
 	projectedValue,
-	height = 14,
+	height = 10,
 	tone = 'ink',
 	label,
 	valueLabel,
@@ -45,43 +45,33 @@ export function HatchFill({
 	return (
 		<div className={`w-full ${className}`}>
 			{(label || valueLabel) && (
-				<div className="mb-1.5 flex items-baseline justify-between gap-2 font-mono text-[11px]">
-					{label && <span className="uppercase tracking-[0.06em] text-[var(--text-secondary)]">{label}</span>}
-					{valueLabel && <span className="text-[var(--text-primary)] tabular-nums">{valueLabel}</span>}
+				<div className="mb-1.5 flex items-baseline justify-between gap-2 font-sans text-[11px]">
+					{label && <span className="font-medium uppercase tracking-[0.08em] text-[var(--text-secondary)]">{label}</span>}
+					{valueLabel && <span className="font-mono font-semibold text-[var(--accent)] tabular-nums">{valueLabel}</span>}
 				</div>
 			)}
-			<div className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-[2px]">
-				<svg width="100%" height={height} aria-hidden="true" className="block overflow-hidden">
-					<HatchPatternDefs prefix={`hf-${uid}`} pitch={5} />
-					{/* Background subtle track hatching */}
-					<rect x="0" y="0" width="100%" height={height} fill={`url(#hf-${uid}-muted)`} />
-					{/* Projected extension */}
+			<div
+				className="relative w-full overflow-hidden rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] p-[2px]"
+				style={{ height: height + 4 }}
+			>
+				<div className="relative h-full w-full overflow-hidden rounded-full">
 					{projPct > pct && (
-						<rect
-							x={`${pct}%`}
-							y="0"
-							width={`${projPct - pct}%`}
-							height={height}
-							fill={`url(#hf-${uid}-accent)`}
-							className="animate-hatch-ease"
+						<div
+							className="absolute inset-y-0 left-0 rounded-full bg-[var(--rarity-violet)]"
+							style={{ width: `${projPct}%`, opacity: 0.45 }}
 						/>
 					)}
-					{/* Active hatched progress fill */}
 					{pct > 0 && (
-						<rect
-							x="0"
-							y="0"
-							width={`${pct}%`}
-							height={height}
-							fill={`url(#hf-${uid}-${tone})`}
-							className="animate-hatch-ease"
+						<div
+							className="absolute inset-y-0 left-0 rounded-full"
+							style={{
+								width: `${pct}%`,
+								backgroundColor: tone === 'accent' ? 'var(--rarity-violet)' : 'var(--gold)',
+							}}
 						/>
 					)}
-					{/* End hairline tick */}
-					{pct > 0 && pct < 100 && (
-						<line x1={`${pct}%`} y1="0" x2={`${pct}%`} y2={height} stroke="var(--border-strong)" strokeWidth="1" />
-					)}
-				</svg>
+				</div>
+				<span aria-hidden="true" data-hatch-uid={uid} className="sr-only" />
 			</div>
 		</div>
 	);

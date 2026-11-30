@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, RefreshCw, Search } from 'lucide-react';
 import type { AppSettings, Auth42Status, LeaderboardEntry, LeaderboardQuery, LeaderboardResponse } from '../../../shared/ipc/channels';
-import { Button, Card, PageHeader, StatusTag } from '../../../shared/ui';
+import { Button, Card, FourPointStar, PageHeader, StatusTag } from '../../../shared/ui';
 import { fetchLeaderboardData } from '../services/leaderboardService';
 import { CAMPUS_OPTIONS, CURSUS_OPTIONS, MONTH_OPTIONS, YEAR_OPTIONS } from '../types';
 
@@ -69,7 +69,7 @@ export function LeaderboardPage({ settings, authStatus, onUserRankDetected }: Le
 		<div className="space-y-6">
 			<PageHeader
 				title="42 Leaderboard"
-				description="Campus and cohort level rankings"
+				description="Campus and cohort level rankings fetched via 42 Intra API v2."
 				actions={
 					<div className="flex items-center gap-2">
 						{response.source === 'live' && (
@@ -89,13 +89,13 @@ export function LeaderboardPage({ settings, authStatus, onUserRankDetected }: Le
 			<Card className="p-4">
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
 					<div className="relative lg:col-span-2">
-						<Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+						<Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--accent)]" />
 						<input
 							type="text"
 							value={search}
 							onChange={(e) => setSearch(e.target.value)}
 							placeholder="Search login, name, or workstation..."
-							className="h-9 w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+							className="h-9 w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] pr-3.5 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--gold)] focus:outline-none"
 						/>
 					</div>
 
@@ -103,7 +103,7 @@ export function LeaderboardPage({ settings, authStatus, onUserRankDetected }: Le
 						aria-label="Campus"
 						value={query.campusId}
 						onChange={(e) => setQuery((p) => ({ ...p, campusId: Number(e.target.value), page: 1 }))}
-						className="h-9 rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+						className="h-9 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--gold)] focus:outline-none"
 					>
 						{CAMPUS_OPTIONS.map((c) => (
 							<option key={c.id} value={c.id}>
@@ -116,7 +116,7 @@ export function LeaderboardPage({ settings, authStatus, onUserRankDetected }: Le
 						aria-label="Cursus"
 						value={query.cursusId}
 						onChange={(e) => setQuery((p) => ({ ...p, cursusId: Number(e.target.value), page: 1 }))}
-						className="h-9 rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+						className="h-9 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--gold)] focus:outline-none"
 					>
 						{CURSUS_OPTIONS.map((c) => (
 							<option key={c.id} value={c.id}>
@@ -130,7 +130,7 @@ export function LeaderboardPage({ settings, authStatus, onUserRankDetected }: Le
 						value={query.year}
 						onChange={(e) => setQuery((p) => ({ ...p, year: Number(e.target.value), page: 1 }))}
 						disabled={query.campusId === 0}
-						className="h-9 rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none disabled:opacity-50"
+						className="h-9 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--gold)] focus:outline-none disabled:opacity-50"
 					>
 						{YEAR_OPTIONS.map((y) => (
 							<option key={y} value={y}>
@@ -144,7 +144,7 @@ export function LeaderboardPage({ settings, authStatus, onUserRankDetected }: Le
 						value={query.month}
 						onChange={(e) => setQuery((p) => ({ ...p, month: Number(e.target.value), page: 1 }))}
 						disabled={query.campusId === 0}
-						className="h-9 rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none disabled:opacity-50"
+						className="h-9 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--gold)] focus:outline-none disabled:opacity-50"
 					>
 						{MONTH_OPTIONS.map((m) => (
 							<option key={m.id} value={m.id}>
@@ -205,38 +205,45 @@ export function LeaderboardPage({ settings, authStatus, onUserRankDetected }: Le
 				<Card className="overflow-hidden">
 					<div className="overflow-x-auto">
 						<table className="w-full border-collapse text-left text-sm">
-							<thead className="border-b border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-secondary)]">
+							<thead className="border-b border-[var(--gold)] bg-[var(--bg-subtle)]/65 font-sans text-[11px] uppercase tracking-[0.08em] text-[var(--accent)]">
 								<tr>
-									<th className="w-16 px-4 py-2.5">Rank</th>
-									<th className="px-4 py-2.5">Student</th>
-									<th className="px-4 py-2.5">Level</th>
-									<th className="px-4 py-2.5">Seat</th>
-									<th className="px-4 py-2.5 text-right">Eval Pts</th>
-									<th className="px-4 py-2.5 text-right">Wallet</th>
+									<th className="w-20 px-4 py-3 font-semibold">Rank</th>
+									<th className="px-4 py-3 font-semibold">Student</th>
+									<th className="px-4 py-3 font-semibold">Level</th>
+									<th className="px-4 py-3 font-semibold">Seat</th>
+									<th className="px-4 py-3 text-right font-semibold">Eval Pts</th>
+									<th className="px-4 py-3 text-right font-semibold">Wallet</th>
 								</tr>
 							</thead>
-							<tbody className="divide-y divide-[var(--border-default)]">
+							<tbody className="divide-y divide-[var(--border-hairline)]">
 								{filteredEntries.map((entry) => {
 									const isCurrentUser = authStatus.login && entry.login.toLowerCase() === authStatus.login.toLowerCase();
+									const isTopTen = entry.rank <= 10;
 									const levelPct = Math.round((entry.level % 1) * 100);
 
 									return (
 										<tr
 											key={entry.login}
-											className={isCurrentUser ? 'bg-[var(--accent-subtle)]' : 'hover:bg-[var(--bg-surface)]'}
+											className={isCurrentUser ? 'bg-[var(--accent-subtle)]' : 'hover:bg-[var(--bg-hover)]'}
 										>
 											<td className="px-4 py-2.5 font-mono text-xs font-medium text-[var(--text-secondary)] tabular-nums">
-												#{entry.rank}
+												{isTopTen ? (
+													<span className="rarity-gold-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold">
+														<FourPointStar size={8} tone="ink" />#{entry.rank}
+													</span>
+												) : (
+													<span>#{entry.rank}</span>
+												)}
 											</td>
 											<td className="px-4 py-2.5">
 												<div className="flex items-center gap-3">
 													<StudentAvatar login={entry.login} avatarUrl={entry.avatarUrl} />
 													<div className="min-w-0">
 														<div className="flex items-center gap-2">
-															<span className="truncate font-medium text-[var(--text-primary)]">
+															<span className="truncate font-semibold text-[var(--text-primary)]">
 																{entry.login}
 															</span>
-															{isCurrentUser && <StatusTag tone="accent">You</StatusTag>}
+															{isCurrentUser && <StatusTag tone="violet">You</StatusTag>}
 														</div>
 														<p className="truncate text-xs text-[var(--text-muted)]">
 															{entry.fullName}
@@ -250,8 +257,14 @@ export function LeaderboardPage({ settings, authStatus, onUserRankDetected }: Le
 													<span className="w-12 font-mono text-xs font-semibold text-[var(--text-primary)] tabular-nums">
 														{entry.level.toFixed(2)}
 													</span>
-													<div className="h-1.5 w-20 overflow-hidden rounded-[2px] bg-[var(--bg-subtle)]">
-														<div className="h-full bg-[var(--accent)]" style={{ width: `${levelPct}%` }} />
+													<div className="h-2 w-20 overflow-hidden rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+														<div
+															className="h-full rounded-full"
+															style={{
+																width: `${levelPct}%`,
+																backgroundColor: isTopTen ? 'var(--gold)' : 'var(--rarity-violet)',
+															}}
+														/>
 													</div>
 												</div>
 											</td>
@@ -303,7 +316,7 @@ function StudentAvatar({ login, avatarUrl }: { login: string; avatarUrl: string 
 
 	if (!avatarUrl || failed) {
 		return (
-			<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] border border-[var(--border-default)] bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase text-[var(--text-secondary)]">
+			<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--bg-subtle)] font-display text-[11px] font-semibold uppercase text-[var(--accent)]">
 				{login.slice(0, 2)}
 			</div>
 		);
@@ -317,7 +330,7 @@ function StudentAvatar({ login, avatarUrl }: { login: string; avatarUrl: string 
 			decoding="async"
 			referrerPolicy="no-referrer"
 			onError={() => setFailed(true)}
-			className="h-7 w-7 shrink-0 rounded-[2px] border border-[var(--border-default)] object-cover"
+			className="h-8 w-8 shrink-0 rounded-full border border-[var(--gold)] object-cover"
 		/>
 	);
 }

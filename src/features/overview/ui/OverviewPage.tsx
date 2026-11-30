@@ -8,7 +8,7 @@ import type {
 	SalahScheduleResult,
 } from '../../../shared/ipc/channels';
 import { getAppBridge, isElectronHost } from '../../../shared/services/bridge';
-import { Callout, DashedPanel, HatchFill, HatchedRing, LabelChip, LeaderLine, SquareNode } from '../../../shared/ui';
+import { Callout, DashedPanel, DiamondBullet, FourPointStar, GoldDivider, HatchFill, HatchedRing, LeaderLine } from '../../../shared/ui';
 import { formatBytes, formatCountdown } from '../../../shared/utils/format';
 import { computeNextPrayer, loadSalahSchedule } from '../../salah/services/salahService';
 import { getTitleProgress } from '../../xp-rncp/services/calculator';
@@ -95,14 +95,14 @@ export function OverviewPage({
 	const xpHeadline = (
 		<>
 			Level {effectiveCursus.level.toFixed(2)}{' '}
-			<span className="text-base font-normal text-[var(--text-secondary)]">→ {rncpProgress.projectedLevel.toFixed(2)}</span>
+			<span className="text-sm font-normal text-[var(--rarity-violet)]">→ {rncpProgress.projectedLevel.toFixed(2)}</span>
 		</>
 	);
 
 	const prayerHeadline = nextPrayer.next ? (
 		<span className="flex flex-wrap items-baseline gap-2.5">
 			<span>{nextPrayer.next.name}</span>
-			<span className="font-mono text-lg font-medium text-[var(--accent)] tabular-nums">
+			<span className="font-mono text-base font-semibold text-[var(--accent)] tabular-nums">
 				{formatCountdown(nextPrayer.next.timestamp, nowMs)}
 			</span>
 		</span>
@@ -118,8 +118,27 @@ export function OverviewPage({
 			? Number(remoteCursus.poolYear)
 			: null;
 
+	const isTopTenRank = userRank !== null && userRank <= 10;
+
 	const rankHeadline =
-		userRank !== null ? `Rank #${userRank}` : rankLoading ? 'Checking rank...' : activeLogin ? 'Not in top 500' : 'Sign in to track';
+		userRank !== null ? (
+			isTopTenRank ? (
+				<span className="inline-flex items-center gap-2">
+					<span className="rarity-gold-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-display text-sm font-bold">
+						<FourPointStar size={10} tone="ink" />
+						Rank #{userRank}
+					</span>
+				</span>
+			) : (
+				`Rank #${userRank}`
+			)
+		) : rankLoading ? (
+			'Checking rank...'
+		) : activeLogin ? (
+			'Not in top 500'
+		) : (
+			'Sign in to track'
+		);
 
 	const cleanerHeadline = cleanerScan
 		? `${formatBytes(cleanerScan.totalReclaimableBytes)} reclaimable`
@@ -128,8 +147,8 @@ export function OverviewPage({
 			: 'Desktop sweep';
 
 	return (
-		<div className="space-y-10 pb-8">
-			{/* Asymmetric Secondary Dashed Panel: Today's Daily Prayer & Certification Ledger */}
+		<div className="space-y-8 pb-8">
+			{/* Asymmetric Secondary Ornate Panel: Today's Daily Prayer Timetable */}
 			<div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
 				<div className="lg:col-span-4"></div>
 				<DashedPanel
@@ -137,22 +156,29 @@ export function OverviewPage({
 					className="lg:col-span-8"
 				>
 					{salahSchedule && salahSchedule.prayers.length > 0 ? (
-						<div className="grid grid-cols-5 divide-x divide-[var(--border-hairline)] border border-[var(--border-hairline)]">
+						<div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
 							{salahSchedule.prayers.map((prayer) => {
 								const isNext = nextPrayer.next?.name === prayer.name;
 								return (
-									<div key={prayer.name} className={`px-3 py-2.5 ${isNext ? 'bg-hatch-muted' : ''}`}>
+									<div
+										key={prayer.name}
+										className={`rounded-lg border px-3 py-2.5 ${
+											isNext
+												? 'bg-hatch-muted border-[var(--gold)]'
+												: 'border-[var(--border-hairline)] bg-[var(--bg-elevated)]'
+										}`}
+									>
 										<div className="flex items-center gap-1.5">
-											{isNext && <SquareNode accent size={5} />}
+											{isNext && <DiamondBullet accent size={7} />}
 											<span
-												className={`font-mono text-[10px] uppercase tracking-[0.08em] ${
-													isNext ? 'font-semibold text-[var(--accent)]' : 'text-[var(--text-muted)]'
+												className={`font-sans text-[10px] font-semibold uppercase tracking-[0.1em] ${
+													isNext ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
 												}`}
 											>
 												{prayer.name}
 											</span>
 										</div>
-										<div className="mt-1 font-mono text-sm font-medium text-[var(--text-primary)] tabular-nums">
+										<div className="mt-1 font-mono text-sm font-semibold text-[var(--text-primary)] tabular-nums">
 											{prayer.time24}
 										</div>
 									</div>
@@ -160,30 +186,40 @@ export function OverviewPage({
 							})}
 						</div>
 					) : (
-						<p className="font-serif text-sm text-[var(--text-secondary)]">
+						<p className="text-sm text-[var(--text-secondary)]">
 							{salahSchedule?.error || 'Fetching today’s prayer timings from Aladhan...'}
 						</p>
 					)}
 				</DashedPanel>
 			</div>
 
-			{/* Desktop Annotated Diagram Stage (840px fixed geometry so 1px lines & square nodes stay razor sharp) */}
-			<section aria-label="Workspace schematic diagram" className="py-2">
-				<div className="relative mx-auto hidden h-[500px] w-[840px] min-[1140px]:block">
-					{/* SVG Leader Lines & Perimeter Square Nodes */}
-					<svg width="840" height="500" viewBox="0 0 840 500" aria-hidden="true" className="pointer-events-none absolute inset-0">
+			{/* Desktop Radial Emblem Diagram Stage */}
+			<section aria-label="Workspace celestial overview" className="py-1">
+				<div className="relative mx-auto hidden h-[525px] w-[840px] min-[1140px]:block">
+					{/* Static Centered Header Tagline Above the Dial */}
+					<header className="mx-auto flex max-w-[440px] flex-col items-center pt-1 text-center">
+						<p className="font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent)]">
+							ad astra abyssosque — welcome to your 42 companion
+						</p>
+						<div className="mt-1.5 w-48">
+							<GoldDivider />
+						</div>
+					</header>
+
+					{/* SVG Gold Leader Lines & Diamond Endpoint Nodes */}
+					<svg width="840" height="525" viewBox="0 0 840 525" aria-hidden="true" className="pointer-events-none absolute inset-0">
 						{/* Top-Left: XP & RNCP */}
-						<LeaderLine x1={314.5} y1={176.1} elbowX={274} elbowY={114} x2={242} y2={114} delayMs={0} />
-						{/* Top-Right: Next Prayer (Single Accent Highlight) */}
-						<LeaderLine x1={525.5} y1={176.1} elbowX={566} elbowY={114} x2={598} y2={114} accent delayMs={80} />
+						<LeaderLine x1={330.2} y1={174.2} elbowX={278} elbowY={128} x2={244} y2={128} delayMs={0} />
+						{/* Top-Right: Next Prayer */}
+						<LeaderLine x1={509.8} y1={174.2} elbowX={562} elbowY={128} x2={596} y2={128} accent delayMs={80} />
 						{/* Bottom-Left: Leaderboard */}
-						<LeaderLine x1={314.5} y1={323.9} elbowX={274} elbowY={376} x2={242} y2={376} delayMs={160} />
+						<LeaderLine x1={330.2} y1={353.8} elbowX={278} elbowY={392} x2={244} y2={392} delayMs={160} />
 						{/* Bottom-Right: Session Cleaner */}
-						<LeaderLine x1={525.5} y1={323.9} elbowX={566} elbowY={376} x2={598} y2={376} delayMs={240} />
+						<LeaderLine x1={509.8} y1={353.8} elbowX={562} elbowY={392} x2={596} y2={392} delayMs={240} />
 					</svg>
 
-					{/* Center Procedural Hatched Ring */}
-					<div className="absolute top-[110px] left-[280px]">
+					{/* Center Genshin-Style Radial Emblem */}
+					<div className="absolute top-[124px] left-[280px]">
 						<HatchedRing
 							size={280}
 							progress={levelFraction}
@@ -195,9 +231,11 @@ export function OverviewPage({
 					</div>
 
 					{/* Callout 1: Top-Left (XP & RNCP) */}
-					<div className="absolute top-[74px] left-0 w-[232px]">
+					<div className="absolute top-[74px] left-0 w-[240px]">
 						<Callout
 							align="right"
+							element="xp"
+							rarity={rncpProgress.isComplete ? 'gold' : Object.keys(xpState.planned).length > 0 ? 'violet' : 'default'}
 							label="XP / RNCP"
 							headline={xpHeadline}
 							description={`${activeTitle.type.toUpperCase()} · ${activeTitle.title}`}
@@ -207,7 +245,7 @@ export function OverviewPage({
 							<HatchFill
 								value={metOptionsCount}
 								max={Math.max(1, totalOptionsCount)}
-								height={10}
+								height={8}
 								label="RNCP TRACKS"
 								valueLabel={`${metOptionsCount}/${totalOptionsCount}`}
 							/>
@@ -215,9 +253,11 @@ export function OverviewPage({
 					</div>
 
 					{/* Callout 2: Top-Right (Next Prayer) */}
-					<div className="absolute top-[74px] right-0 w-[232px]">
+					<div className="absolute top-[74px] right-0 w-[240px]">
 						<Callout
 							align="left"
+							active
+							element="salah"
 							label="NEXT SALAH"
 							headline={prayerHeadline}
 							description={
@@ -231,9 +271,11 @@ export function OverviewPage({
 					</div>
 
 					{/* Callout 3: Bottom-Left (Leaderboard) */}
-					<div className="absolute top-[338px] left-0 w-[232px]">
+					<div className="absolute top-[336px] left-0 w-[240px]">
 						<Callout
 							align="right"
+							element="leaderboard"
+							rarity={isTopTenRank ? 'gold' : 'default'}
 							label="LEADERBOARD"
 							headline={rankHeadline}
 							description={
@@ -247,9 +289,11 @@ export function OverviewPage({
 					</div>
 
 					{/* Callout 4: Bottom-Right (Session Cleaner) */}
-					<div className="absolute top-[338px] right-0 w-[232px]">
+					<div className="absolute top-[336px] right-0 w-[240px]">
 						<Callout
 							align="left"
+							element="cleaner"
+							rarity="violet"
 							label="SESSION CLEANER"
 							headline={cleanerHeadline}
 							description={
@@ -265,6 +309,15 @@ export function OverviewPage({
 
 				{/* Responsive Fallback Layout (< 1140px width) */}
 				<div className="space-y-8 min-[1140px]:hidden">
+					<header className="mx-auto flex max-w-md flex-col items-center text-center">
+						<p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+							ad astra abyssosque — welcome to your 42 companion
+						</p>
+						<div className="mt-1.5 w-44">
+							<GoldDivider />
+						</div>
+					</header>
+
 					<div className="flex justify-center">
 						<HatchedRing
 							size={260}
@@ -277,8 +330,10 @@ export function OverviewPage({
 						/>
 					</div>
 
-					<div className="grid grid-cols-1 gap-8 border-t border-[var(--border-hairline)] pt-6 sm:grid-cols-2">
+					<div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 						<Callout
+							element="xp"
+							rarity={rncpProgress.isComplete ? 'gold' : Object.keys(xpState.planned).length > 0 ? 'violet' : 'default'}
 							label="XP / RNCP"
 							headline={xpHeadline}
 							description={`${activeTitle.type.toUpperCase()} · ${activeTitle.title}`}
@@ -288,7 +343,7 @@ export function OverviewPage({
 							<HatchFill
 								value={metOptionsCount}
 								max={Math.max(1, totalOptionsCount)}
-								height={10}
+								height={8}
 								label="RNCP TRACKS"
 								valueLabel={`${metOptionsCount}/${totalOptionsCount}`}
 							/>
@@ -296,6 +351,7 @@ export function OverviewPage({
 
 						<Callout
 							active
+							element="salah"
 							label="NEXT SALAH"
 							headline={prayerHeadline}
 							description={
@@ -308,6 +364,8 @@ export function OverviewPage({
 						/>
 
 						<Callout
+							element="leaderboard"
+							rarity={isTopTenRank ? 'gold' : 'default'}
 							label="LEADERBOARD"
 							headline={rankHeadline}
 							description={
@@ -320,6 +378,8 @@ export function OverviewPage({
 						/>
 
 						<Callout
+							element="cleaner"
+							rarity="violet"
 							label="SESSION CLEANER"
 							headline={cleanerHeadline}
 							description={
