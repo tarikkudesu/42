@@ -1,4 +1,4 @@
-# 42 Workspace — Desktop Suite
+# Your 42 companion — Desktop Suite
 
 A cross-platform **Hybrid Web + Electron** (`server.ts` + Electron + React + TypeScript) dashboard combining four tools into one unified interface:
 
