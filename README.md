@@ -1,4 +1,4 @@
-# 42 Workspace — Desktop Suite
+# Your 42 companion — Desktop Suite
 
 A cross-platform **Hybrid Web + Electron** (`server.ts` + Electron + React + TypeScript) dashboard combining four tools into one unified interface:
 
@@ -6,6 +6,28 @@ A cross-platform **Hybrid Web + Electron** (`server.ts` + Electron + React + Typ
 2. **42 Leaderboard** (ported from `Mohammed-Maghri/The-Official-New-Leets`): Campus, cursus, cohort year/month rankings, search, and workstation seat filtering via `/v2/cursus_users`.
 3. **Session Cleaner** (ported from `RowanSe7en/04P_Kleenex`): Main-process scanner for system/dev caches and browser/VS Code cache directories with mandatory confirmation before deletion.
 4. **Salah Reminders**: Daily prayer schedule (`Fajr`, `Dhuhr`, `Asr`, `Maghrib`, `Isha`) via the Aladhan API with offline caching, configurable location/method/pre-alert offset, native OS notifications, and system tray keep-alive when closed.
+
+# Install 42 Custom UI - V2.1.0
+
+Use with your own 42 API keys, comfigurable from the in app settings.
+
+```bash
+curl -fsSL https://github.com/tarikkudesu/42/releases/download/2.1.0/42 -o 42 && chmod +x ./42
+./42
+```
+
+![Install 42 Custom UI - V2.1.0](V2.1.0.png)
+
+# Install 42 Minimal UI - V1.0.0
+
+Use with your own 42 API keys, comfigurable from the in app settings.
+
+```bash
+curl -fsSL https://github.com/tarikkudesu/42/releases/download/1.0.0/42 -o 42 && chmod +x ./42
+./42
+```
+
+![Install 42 Custom UI - V1.0.0](V1.0.0.png)
 
 ## Environment Variables
 

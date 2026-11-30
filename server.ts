@@ -24,6 +24,7 @@ const MAIN_CURSUS_ID = 21;
 const LEADERBOARD_TTL_MS = 20 * 60 * 1000;
 const PRAYER_ORDER: PrayerName[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 const SESSION_COOKIE_NAME = 'ft_ws_sid';
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const OAUTH_STATE_COOKIE = 'ft_ws_oauth_state';
 const HOST_CONFIG_DIR = path.join(os.homedir(), '.config', '42-workspace');
 const HOST_KEY_PATH = path.join(HOST_CONFIG_DIR, '.host.key');
@@ -283,6 +284,39 @@ function getSession(req: Request): { sid: string; session: WebSession } | null {
 	return { sid, session };
 }
 
+async function fetchAvatarDataUrl(rawUrl: string, accessToken: string): Promise<string | null> {
+	let url: URL;
+	try {
+		url = new URL(rawUrl);
+	} catch {
+		return null;
+	}
+	if (url.protocol !== 'https:' || url.hostname !== 'cdn.intra.42.fr' || url.port || url.username || url.password) return null;
+	const response = await fetch(url, {
+		headers: { Authorization: `Bearer ${accessToken}` },
+		redirect: 'error',
+		signal: AbortSignal.timeout(15_000),
+	});
+	const contentType = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+	if (!response.ok || !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(contentType || '')) return null;
+	if (Number(response.headers.get('content-length')) > MAX_AVATAR_BYTES) return null;
+	const reader = response.body?.getReader();
+	if (!reader) return null;
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	while (true) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		size += value.byteLength;
+		if (size > MAX_AVATAR_BYTES) {
+			await reader.cancel();
+			return null;
+		}
+		chunks.push(value);
+	}
+	return `data:${contentType};base64,${Buffer.concat(chunks).toString('base64')}`;
+}
+
 async function getClientCredentialsToken(): Promise<string> {
 	if (clientCredsToken && clientCredsToken.expiresAt > Date.now() + 30_000) {
 		return clientCredsToken.value;
@@ -464,6 +498,26 @@ async function startServer() {
 
 	app.get('/api/auth42/status', (req: Request, res: Response) => {
 		res.json(buildAuthStatus(req));
+	});
+
+	app.get('/api/auth42/avatar', async (req: Request, res: Response) => {
+		res.set('Cache-Control', 'private, no-store');
+		const url = req.query.url;
+		if (typeof url !== 'string') {
+			res.status(400).json({ error: 'Invalid image URL.' });
+			return;
+		}
+		try {
+			const accessToken = getSession(req)?.session.accessToken ?? (await getClientCredentialsToken());
+			const dataUrl = await fetchAvatarDataUrl(url, accessToken);
+			if (!dataUrl) {
+				res.status(404).json({ error: 'Image unavailable.' });
+				return;
+			}
+			res.json({ dataUrl });
+		} catch {
+			res.status(502).json({ error: 'Image unavailable.' });
+		}
 	});
 
 	app.post('/api/auth42/credentials', (req: Request, res: Response) => {

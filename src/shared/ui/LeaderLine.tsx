@@ -1,13 +1,8 @@
 import React from 'react';
+import { DiamondBullet } from './Ornaments';
 
-export function SquareNode({ accent = false, size = 6, className = '' }: { accent?: boolean; size?: number; className?: string }) {
-	return (
-		<span
-			aria-hidden="true"
-			style={{ width: size, height: size }}
-			className={`inline-block shrink-0 ${accent ? 'bg-[var(--accent)]' : 'bg-[var(--node-fill)]'} ${className}`}
-		/>
-	);
+export function SquareNode({ accent = false, size = 7, className = '' }: { accent?: boolean; size?: number; className?: string }) {
+	return <DiamondBullet accent={accent} size={size} className={className} />;
 }
 
 interface LeaderLineProps {
@@ -23,36 +18,21 @@ interface LeaderLineProps {
 }
 
 export function LeaderLine({ x1, y1, x2, y2, elbowX, elbowY, accent = false, delayMs = 0, showEndNode = true }: LeaderLineProps) {
+	void delayMs;
 	const points = elbowX !== undefined && elbowY !== undefined ? `${x1},${y1} ${elbowX},${elbowY} ${x2},${y2}` : `${x1},${y1} ${x2},${y2}`;
 
-	const dx1 = (elbowX ?? x2) - x1;
-	const dy1 = (elbowY ?? y2) - y1;
-	const len1 = Math.hypot(dx1, dy1);
-	const len2 = elbowX !== undefined && elbowY !== undefined ? Math.hypot(x2 - elbowX, y2 - elbowY) : 0;
-	const totalLen = Math.ceil(len1 + len2) + 8;
+	const strokeColor = accent ? 'var(--gold)' : 'var(--line-leader)';
+	const nodeColor = 'var(--gold)';
 
-	const strokeColor = accent ? 'var(--accent)' : 'var(--line-leader)';
-	const nodeColor = accent ? 'var(--accent)' : 'var(--node-fill)';
+	const diamondPath = (cx: number, cy: number, r: number) => `M ${cx} ${cy - r} L ${cx + r} ${cy} L ${cx} ${cy + r} L ${cx - r} ${cy} Z`;
 
 	return (
 		<g>
-			<polyline
-				points={points}
-				fill="none"
-				stroke={strokeColor}
-				strokeWidth="1"
-				className="animate-leader-draw"
-				style={
-					{
-						'--dash-len': totalLen,
-						animationDelay: `${delayMs}ms`,
-					} as React.CSSProperties
-				}
-			/>
-			{/* Origin square node on ring perimeter */}
-			<rect x={x1 - 3} y={y1 - 3} width="6" height="6" fill={nodeColor} />
-			{/* Terminal square node adjacent to callout */}
-			{showEndNode && <rect x={x2 - 2.5} y={y2 - 2.5} width="5" height="5" fill={nodeColor} />}
+			<polyline points={points} fill="none" stroke={strokeColor} strokeWidth="1.2" />
+			{/* Origin diamond node on dial perimeter */}
+			<path d={diamondPath(x1, y1, 4.2)} fill={nodeColor} stroke="var(--border-strong)" strokeWidth="0.9" />
+			{/* Terminal diamond node adjacent to callout card */}
+			{showEndNode && <path d={diamondPath(x2, y2, 3.6)} fill={nodeColor} stroke="var(--border-strong)" strokeWidth="0.8" />}
 		</g>
 	);
 }

@@ -20,6 +20,7 @@ const appBridge: AppBridgeAPI = {
   save42Credentials: (req: Save42CredentialsRequest) =>
     ipcRenderer.invoke(IPC_CHANNELS.AUTH_42_SAVE_CREDENTIALS, req),
   clear42Credentials: () => ipcRenderer.invoke(IPC_CHANNELS.AUTH_42_CLEAR_CREDENTIALS),
+  getAvatarImage: (url: string) => ipcRenderer.invoke(IPC_CHANNELS.AUTH_42_AVATAR, url),
   getUserCursus: (forceRefresh?: boolean) =>
     ipcRenderer.invoke(IPC_CHANNELS.XP_GET_CURSUS, forceRefresh === true),
   lookupUserCursus: (login: string) => ipcRenderer.invoke(IPC_CHANNELS.XP_LOOKUP_USER, login),

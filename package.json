@@ -12,9 +12,13 @@
       "preload.js",
       "package.json"
     ],
-    "electronLanguages": ["en-US"],
+    "electronLanguages": [
+      "en-US"
+    ],
     "linux": {
-      "target": ["AppImage"]
+      "target": [
+        "AppImage"
+      ]
     }
   },
   "scripts": {
@@ -29,7 +33,9 @@
     "electron:build": "ELECTRON_BUILD=true npm run build && npm run electron:compile && electron-builder --config electron-builder.yml"
   },
   "dependencies": {
+    "@fontsource/cinzel": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/plus-jakarta-sans": "^5.3.0",
     "@fontsource/source-serif-4": "^5.3.1",
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",

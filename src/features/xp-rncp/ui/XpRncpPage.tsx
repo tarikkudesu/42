@@ -16,7 +16,8 @@ import {
 } from 'lucide-react';
 import type { Auth42Status, FortyTwoCursusSnapshot, FortyTwoUserProjectRecord } from '../../../shared/ipc/channels';
 import { getAppBridge } from '../../../shared/services/bridge';
-import { Button, Card, CardHeader, PageHeader, StatusTag } from '../../../shared/ui';
+import { useAvatarImage } from '../../../shared/services/avatar';
+import { Button, Card, CardHeader, DiamondBullet, PageHeader, StatusTag } from '../../../shared/ui';
 import {
 	buildCalculatorSimulation,
 	calculateExperience,
@@ -60,6 +61,7 @@ export function XpRncpPage({
 	const [expandedRncpIds, setExpandedRncpIds] = useState<Record<string, boolean>>({});
 	const [showBaseXpCol, setShowBaseXpCol] = useState(true);
 	const [avatarFailed, setAvatarFailed] = useState(false);
+	const avatarImage = useAvatarImage(remoteCursus?.avatarUrl || authStatus.avatarUrl);
 
 	useEffect(() => {
 		setAvatarFailed(false);
@@ -375,26 +377,26 @@ export function XpRncpPage({
 				<Card className="p-4">
 					<div className="flex flex-wrap items-center justify-between gap-4">
 						<div className="flex items-center gap-3">
-							{(remoteCursus.avatarUrl || authStatus.avatarUrl) && !avatarFailed ? (
+							{avatarImage && !avatarFailed ? (
 								<img
-									src={remoteCursus.avatarUrl || authStatus.avatarUrl || ''}
+									src={avatarImage}
 									alt={displayedLogin || '42 student'}
 									referrerPolicy="no-referrer"
 									onError={() => setAvatarFailed(true)}
-									className="h-11 w-11 rounded-[4px] border border-[var(--border-default)] object-cover"
+									className="h-12 w-12 rounded-full border-2 border-[var(--gold)] object-cover"
 								/>
 							) : (
-								<div className="flex h-11 w-11 items-center justify-center rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs font-semibold uppercase text-[var(--text-secondary)]">
+								<div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[var(--gold)] bg-[var(--bg-subtle)] font-display text-xs font-semibold uppercase text-[var(--accent)]">
 									{(displayedLogin || '42').slice(0, 2)}
 								</div>
 							)}
 							<div>
 								<div className="flex flex-wrap items-center gap-2">
-									<span className="text-sm font-semibold text-[var(--text-primary)]">
+									<span className="font-display text-sm font-semibold text-[var(--text-primary)]">
 										{remoteCursus.fullName || displayedLogin}
 									</span>
 									<span className="font-mono text-xs text-[var(--text-muted)]">@{displayedLogin}</span>
-									{remoteCursus.grade && <StatusTag tone="neutral">{remoteCursus.grade}</StatusTag>}
+									{remoteCursus.grade && <StatusTag tone="gold">{remoteCursus.grade}</StatusTag>}
 								</div>
 								<p className="mt-0.5 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
 									{remoteCursus.name}
@@ -437,13 +439,13 @@ export function XpRncpPage({
 			<Card className="p-3.5">
 				<form onSubmit={(e) => void handleLookupSubmit(e)} className="flex flex-wrap items-center gap-2">
 					<div className="relative min-w-[220px] flex-1">
-						<UserSearch className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+						<UserSearch className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--accent)]" />
 						<input
 							type="text"
 							value={loginInput}
 							onChange={(e) => setLoginInput(e.target.value)}
 							placeholder="Inspect any 42 login stats, level, events & projects (e.g. mmaghri)..."
-							className="h-8 w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+							className="h-9 w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] pr-3.5 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--gold)] focus:outline-none"
 						/>
 					</div>
 					<Button type="submit" size="sm" variant="secondary" disabled={syncing || !loginInput.trim()}>
@@ -463,12 +465,14 @@ export function XpRncpPage({
 			<div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
 				<Card className="p-4">
 					<div className="flex items-center justify-between gap-2">
-						<span className="text-xs font-medium text-[var(--text-secondary)]">Start Level</span>
+						<span className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+							Start Level
+						</span>
 						{startLevelOverride !== null && remoteCursus ? (
 							<button
 								type="button"
 								onClick={() => setStartLevelOverride(null)}
-								className="text-[11px] text-[var(--accent)] hover:underline"
+								className="text-[11px] font-medium text-[var(--accent)] hover:underline"
 							>
 								Reset to {remoteCursus.level.toFixed(2)}
 							</button>
@@ -490,24 +494,30 @@ export function XpRncpPage({
 								setState((prev) => ({ ...prev, manualLevel: val }));
 							}
 						}}
-						className="mt-1.5 w-28 rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 py-1 text-xl font-semibold text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
+						className="mt-1.5 w-28 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-1 font-display text-xl font-semibold text-[var(--text-primary)] tabular-nums focus:border-[var(--gold)] focus:outline-none"
 					/>
-					<p className="mt-1 text-xs text-[var(--text-muted)] tabular-nums">
+					<p className="mt-1.5 text-xs text-[var(--text-muted)] tabular-nums">
 						{Math.round(currentBaseXp).toLocaleString()} XP · {validatedEntries.length} validated
 					</p>
 				</Card>
 
 				<Card className="p-4">
-					<span className="text-xs font-medium text-[var(--text-secondary)]">End Level</span>
-					<p className="mt-2 text-2xl font-semibold text-[var(--accent)] tabular-nums">{simulation.endLevel.toFixed(2)}</p>
+					<span className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+						End Level
+					</span>
+					<p className="mt-2 font-display text-2xl font-semibold text-[var(--accent)] tabular-nums">
+						{simulation.endLevel.toFixed(2)}
+					</p>
 					<p className="mt-1 text-xs text-[var(--text-muted)] tabular-nums">
 						+{(simulation.endLevel - simulation.startLevel).toFixed(2)} levels
 					</p>
 				</Card>
 
 				<Card className="p-4">
-					<span className="text-xs font-medium text-[var(--text-secondary)]">Simulated XP</span>
-					<p className="mt-2 text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
+					<span className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+						Simulated XP
+					</span>
+					<p className="mt-2 font-display text-2xl font-semibold text-[var(--rarity-violet)] tabular-nums">
 						+{Math.round(simulation.gainedExperience).toLocaleString()}
 					</p>
 					<p className="mt-1 text-xs text-[var(--text-muted)] tabular-nums">
@@ -517,11 +527,15 @@ export function XpRncpPage({
 
 				<Card className="p-4">
 					<div className="flex items-center justify-between">
-						<span className="text-xs font-medium text-[var(--text-secondary)]">42 Events</span>
+						<span className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+							42 Events
+						</span>
 						{!remoteCursus && <span className="text-[11px] text-[var(--text-muted)]">Editable</span>}
 					</div>
 					{remoteCursus ? (
-						<p className="mt-2 text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{effectiveCursus.events}</p>
+						<p className="mt-2 font-display text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
+							{effectiveCursus.events}
+						</p>
 					) : (
 						<input
 							type="number"
@@ -534,15 +548,15 @@ export function XpRncpPage({
 									manualEvents: Math.max(0, Math.round(Number(e.target.value) || 0)),
 								}))
 							}
-							className="mt-1.5 w-24 rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 py-1 text-xl font-semibold text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
+							className="mt-1.5 w-24 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-1 font-display text-xl font-semibold text-[var(--text-primary)] tabular-nums focus:border-[var(--gold)] focus:outline-none"
 						/>
 					)}
-					<p className="mt-1 text-xs text-[var(--text-muted)] tabular-nums">Target: {selectedTitle.numberOfEvents} events</p>
+					<p className="mt-1.5 text-xs text-[var(--text-muted)] tabular-nums">Target: {selectedTitle.numberOfEvents} events</p>
 				</Card>
 			</div>
 
 			{/* Mode Tabs */}
-			<div className="flex items-center gap-1 border-b border-[var(--border-default)]">
+			<div className="flex flex-wrap items-center gap-2 border-b border-[var(--border-hairline)] pb-3">
 				{(
 					[
 						{ id: 'simulator', label: 'XP Calculator' },
@@ -556,13 +570,12 @@ export function XpRncpPage({
 							key={tab.id}
 							type="button"
 							onClick={() => setActiveTab(tab.id)}
-							className={`border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
-								active
-									? 'border-[var(--accent)] text-[var(--accent)]'
-									: 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+							className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-1.5 font-sans text-xs font-semibold tracking-wide ${
+								active ? 'rarity-gold-badge' : 'cream-pill'
 							}`}
 						>
-							{tab.label}
+							{active && <DiamondBullet accent size={7} />}
+							<span>{tab.label}</span>
 						</button>
 					);
 				})}
@@ -575,13 +588,13 @@ export function XpRncpPage({
 						<CardHeader title="Add a Project" subtitle="42cursus catalog" />
 						<div className="p-3">
 							<div className="relative">
-								<Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+								<Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--accent)]" />
 								<input
 									type="text"
 									value={projectSearch}
 									onChange={(e) => setProjectSearch(e.target.value)}
 									placeholder="Search projects..."
-									className="w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] py-1.5 pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+									className="w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] py-2 pr-3.5 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--gold)] focus:outline-none"
 								/>
 							</div>
 							<div className="mt-2 max-h-96 divide-y divide-[var(--border-default)] overflow-y-auto">
@@ -593,7 +606,7 @@ export function XpRncpPage({
 											key={project.id}
 											type="button"
 											onClick={() => handleAddPlanned(project.id)}
-											className="flex w-full items-center justify-between gap-2 px-2 py-2 text-left text-xs transition-colors hover:bg-[var(--bg-surface)]"
+											className="flex w-full items-center justify-between gap-2 px-2 py-2 text-left text-xs hover:bg-[var(--bg-hover)]"
 										>
 											<span className="flex min-w-0 items-center gap-1.5">
 												<span className="truncate font-medium text-[var(--text-primary)]">{project.name}</span>
@@ -603,7 +616,7 @@ export function XpRncpPage({
 													</span>
 												)}
 												{isValidated && (
-													<span className="rounded-[2px] bg-[var(--status-success-bg)] px-1 py-0.5 font-mono text-[10px] text-[var(--status-success)]">
+													<span className="rounded-full bg-[var(--status-success-bg)] px-2 py-0.5 font-mono text-[10px] text-[var(--status-success)]">
 														Done
 													</span>
 												)}
@@ -728,10 +741,8 @@ export function XpRncpPage({
 										key={t.title}
 										type="button"
 										onClick={() => setState((prev) => ({ ...prev, selectedTitleIndex: idx }))}
-										className={`rounded-[4px] border px-3 py-1.5 text-xs font-medium transition-colors ${
-											active
-												? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)]'
-												: 'border-[var(--border-default)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]'
+										className={`cursor-pointer rounded-full px-3.5 py-1.5 font-sans text-xs font-semibold ${
+											active ? 'rarity-gold-badge' : 'cream-pill'
 										}`}
 									>
 										{t.type.toUpperCase()} · {t.title}
@@ -739,9 +750,7 @@ export function XpRncpPage({
 								);
 							})}
 						</div>
-						<StatusTag
-							tone={titleProgress.isComplete ? (titleProgress.completedViaSimulation ? 'accent' : 'success') : 'neutral'}
-						>
+						<StatusTag tone={titleProgress.isComplete ? (titleProgress.completedViaSimulation ? 'violet' : 'gold') : 'neutral'}>
 							{titleProgress.isComplete
 								? titleProgress.completedViaSimulation
 									? 'Simulated'
@@ -816,7 +825,7 @@ export function XpRncpPage({
 										return (
 											<span
 												key={exp.id}
-												className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-1 text-xs ${
+												className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
 													userRec?.is_validated
 														? 'border-[var(--status-success)]/40 bg-[var(--status-success-bg)] text-[var(--status-success)]'
 														: userRec && userRec.status !== 'finished'
@@ -864,9 +873,7 @@ export function XpRncpPage({
 									<div className="border-b border-[var(--border-default)] p-4">
 										<div className="flex items-center justify-between gap-2">
 											<span className="text-sm font-semibold text-[var(--text-primary)]">{opt.title}</span>
-											<StatusTag
-												tone={opt.isComplete ? (opt.completedViaSimulation ? 'accent' : 'success') : 'neutral'}
-											>
+											<StatusTag tone={opt.isComplete ? (opt.completedViaSimulation ? 'violet' : 'gold') : 'neutral'}>
 												{opt.isComplete ? (opt.completedViaSimulation ? 'Simulated' : 'Complete') : 'Pending'}
 											</StatusTag>
 										</div>
@@ -879,14 +886,17 @@ export function XpRncpPage({
 														{totalProjects} / {opt.requiredProjects}
 													</span>
 												</div>
-												<div className="relative mt-1 h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--bg-subtle)]">
+												<div className="relative mt-1 h-2 w-full overflow-hidden rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
 													<div
-														className="absolute inset-y-0 left-0 bg-[var(--accent)]/45 transition-all"
+														className="absolute inset-y-0 left-0 rounded-full bg-[var(--rarity-violet)] opacity-50"
 														style={{ width: `${projSimPct}%` }}
 													/>
 													<div
-														className="absolute inset-y-0 left-0 bg-[var(--accent)] transition-all"
-														style={{ width: `${projRealPct}%` }}
+														className="absolute inset-y-0 left-0 rounded-full"
+														style={{
+															width: `${projRealPct}%`,
+															backgroundColor: 'var(--gold)',
+														}}
 													/>
 												</div>
 											</div>
@@ -899,14 +909,17 @@ export function XpRncpPage({
 															{totalXp.toLocaleString()} / {opt.requiredExperience.toLocaleString()} XP
 														</span>
 													</div>
-													<div className="relative mt-1 h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--bg-subtle)]">
+													<div className="relative mt-1 h-2 w-full overflow-hidden rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
 														<div
-															className="absolute inset-y-0 left-0 bg-[var(--accent)]/45 transition-all"
+															className="absolute inset-y-0 left-0 rounded-full bg-[var(--rarity-violet)] opacity-50"
 															style={{ width: `${xpSimPct}%` }}
 														/>
 														<div
-															className="absolute inset-y-0 left-0 bg-[var(--accent)] transition-all"
-															style={{ width: `${xpRealPct}%` }}
+															className="absolute inset-y-0 left-0 rounded-full"
+															style={{
+																width: `${xpRealPct}%`,
+																backgroundColor: 'var(--gold)',
+															}}
 														/>
 													</div>
 												</div>
@@ -999,7 +1012,7 @@ export function XpRncpPage({
 															onChange={(e) =>
 																handleUpdateValidatedMark(record.id, Number(e.target.value) || 0)
 															}
-															className="w-16 rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-canvas)] px-2 py-1 text-xs tabular-nums focus:border-[var(--accent)] focus:outline-none"
+															className="w-16 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs tabular-nums focus:border-[var(--gold)] focus:outline-none"
 														/>
 													)}
 												</td>
@@ -1040,14 +1053,14 @@ export function XpRncpPage({
 						/>
 						<div className="p-3">
 							<div className="relative">
-								<Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+								<Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--accent)]" />
 								<input
 									type="text"
 									disabled={Boolean(remoteCursus)}
 									value={validatedSearch}
 									onChange={(e) => setValidatedSearch(e.target.value)}
 									placeholder="Search completed project..."
-									className="w-full rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)] py-1.5 pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none disabled:opacity-50"
+									className="w-full rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] py-2 pr-3.5 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--gold)] focus:outline-none disabled:opacity-50"
 								/>
 							</div>
 							<div className="mt-2 max-h-80 divide-y divide-[var(--border-default)] overflow-y-auto">
@@ -1057,7 +1070,7 @@ export function XpRncpPage({
 										type="button"
 										disabled={Boolean(remoteCursus)}
 										onClick={() => handleToggleValidated(project.id, 100)}
-										className="flex w-full items-center justify-between gap-2 px-2 py-2 text-left text-xs transition-colors hover:bg-[var(--bg-surface)] disabled:opacity-50"
+										className="flex w-full items-center justify-between gap-2 px-2 py-2 text-left text-xs hover:bg-[var(--bg-hover)] disabled:opacity-50"
 									>
 										<span className="truncate font-medium text-[var(--text-primary)]">{project.name}</span>
 										<span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
@@ -1138,7 +1151,7 @@ function CalculatorTableRow({
 					onChange={(e) =>
 						onUpdate(row.project.id, { mark: Math.max(0, Math.min(125, Number(e.target.value) || 0)) }, row.parentId)
 					}
-					className="w-16 rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-canvas)] px-2 py-1 text-xs tabular-nums focus:border-[var(--accent)] focus:outline-none disabled:opacity-50"
+					className="w-16 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs tabular-nums focus:border-[var(--gold)] focus:outline-none disabled:opacity-50"
 				/>
 			</td>
 			<td className="px-3 py-2">
@@ -1147,9 +1160,9 @@ function CalculatorTableRow({
 					disabled={row.alreadyEarned}
 					title={row.alreadyEarned ? 'Already included in your starting level' : undefined}
 					onClick={() => onUpdate(row.project.id, { bonus: !row.bonus }, row.parentId)}
-					className={`rounded-[2px] border px-2 py-1 text-xs font-medium tabular-nums transition-colors disabled:opacity-50 ${
+					className={`rounded-full border px-2.5 py-1 text-xs font-medium tabular-nums disabled:opacity-50 ${
 						row.bonus
-							? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)]'
+							? 'border-[var(--rarity-violet-border)] bg-[var(--rarity-violet-bg)] text-[var(--rarity-violet)]'
 							: 'border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
 					}`}
 				>
@@ -1257,8 +1270,8 @@ function RncpProjectTreeNode({
 	return (
 		<div>
 			<div
-				className={`flex items-center gap-2 py-2 pr-4 text-xs transition-colors ${depth > 0 ? 'pl-8' : 'pl-4'} ${
-					isValidated ? 'bg-[var(--status-success-bg)]/35' : isSimulated ? 'bg-[var(--accent-subtle)]' : ''
+				className={`flex items-center gap-2 py-2 pr-4 text-xs ${depth > 0 ? 'pl-8' : 'pl-4'} ${
+					isValidated ? 'bg-[var(--status-success-bg)]' : isSimulated ? 'bg-[var(--accent-subtle)]' : ''
 				}`}
 			>
 				<ProjectStatusIcon project={project} userRecord={userRecord} isValidated={isValidated} isSimulated={isSimulated} />
@@ -1335,17 +1348,26 @@ function RequirementMetric({
 	const simPct = required > 0 ? Math.min(100, Math.round((totalValue / required) * 100)) : 100;
 
 	return (
-		<div className="rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-surface)]/50 p-3">
+		<div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)]/75 p-3">
 			<div className="flex items-center justify-between gap-2">
-				<span className="text-xs font-medium text-[var(--text-secondary)]">{label}</span>
-				<StatusTag tone={met ? 'success' : 'neutral'}>{met ? 'Met' : 'Pending'}</StatusTag>
+				<span className="font-sans text-xs font-semibold text-[var(--text-secondary)]">{label}</span>
+				<StatusTag tone={met ? 'gold' : 'neutral'}>{met ? 'Met' : 'Pending'}</StatusTag>
 			</div>
-			<p className="mt-1.5 text-base font-semibold text-[var(--text-primary)] tabular-nums">
+			<p className="mt-1.5 font-display text-base font-semibold text-[var(--text-primary)] tabular-nums">
 				{totalValue} / {required}
 			</p>
-			<div className="relative mt-2 h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--bg-subtle)]">
-				<div className="absolute inset-y-0 left-0 bg-[var(--accent)]/45 transition-all" style={{ width: `${simPct}%` }} />
-				<div className="absolute inset-y-0 left-0 bg-[var(--accent)] transition-all" style={{ width: `${realPct}%` }} />
+			<div className="relative mt-2 h-2 w-full overflow-hidden rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+				<div
+					className="absolute inset-y-0 left-0 rounded-full bg-[var(--rarity-violet)] opacity-50"
+					style={{ width: `${simPct}%` }}
+				/>
+				<div
+					className="absolute inset-y-0 left-0 rounded-full"
+					style={{
+						width: `${realPct}%`,
+						backgroundColor: 'var(--gold)',
+					}}
+				/>
 			</div>
 			{subtitle && <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">{subtitle}</p>}
 		</div>

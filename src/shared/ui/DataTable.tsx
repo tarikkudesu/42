@@ -27,7 +27,7 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
 	if (rows.length === 0) {
 		return (
-			<div className="border-y border-[var(--border-hairline)] py-8 text-center font-serif text-sm text-[var(--text-secondary)]">
+			<div className="border-y border-[var(--border-hairline)] py-8 text-center text-sm text-[var(--text-secondary)]">
 				{emptyMessage}
 			</div>
 		);
@@ -37,11 +37,11 @@ export function DataTable<T>({
 		<div className={`overflow-x-auto border-y border-[var(--border-hairline)] ${className}`}>
 			<table className="w-full border-collapse text-left">
 				<thead>
-					<tr className="border-b border-[var(--border-strong)]">
+					<tr className="border-b border-[var(--gold)] bg-[var(--bg-subtle)]">
 						{columns.map((col) => (
 							<th
 								key={col.key}
-								className={`px-3 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)] ${
+								className={`px-3.5 py-2.5 font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)] ${
 									col.align === 'right' ? 'text-right' : 'text-left'
 								} ${col.widthClass ?? ''}`}
 							>
@@ -50,18 +50,15 @@ export function DataTable<T>({
 						))}
 					</tr>
 				</thead>
-				<tbody className="divide-y divide-[var(--border-default)]">
+				<tbody className="divide-y divide-[var(--border-hairline)]">
 					{rows.map((row) => {
 						const active = highlightRow ? highlightRow(row) : false;
 						return (
-							<tr
-								key={rowKey(row)}
-								className={active ? 'bg-[var(--accent-subtle)]' : 'transition-colors hover:bg-[var(--bg-surface)]'}
-							>
+							<tr key={rowKey(row)} className={active ? 'bg-[var(--accent-subtle)]' : 'hover:bg-[var(--bg-hover)]'}>
 								{columns.map((col) => (
 									<td
 										key={col.key}
-										className={`px-3 py-2.5 text-sm text-[var(--text-primary)] ${
+										className={`px-3.5 py-2.5 text-sm text-[var(--text-primary)] ${
 											col.align === 'right' ? 'text-right font-mono tabular-nums' : ''
 										}`}
 									>

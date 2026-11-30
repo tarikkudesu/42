@@ -90,8 +90,8 @@ export function SessionCleanerPage() {
 				title="Session Cleaner"
 				description="Inspect disposable caches and session artifacts before confirming cleanup."
 				actions={
-					<div className="flex items-center gap-2">
-						<label className="inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-[var(--border-default)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-secondary)]">
+					<div className="flex flex-wrap items-center gap-2">
+						<label className="cream-pill inline-flex h-8 cursor-pointer items-center gap-2 px-3.5 text-xs font-medium">
 							<input type="checkbox" checked={includeWipe} onChange={(e) => setIncludeWipe(e.target.checked)} />
 							<span>Show Wipe Targets</span>
 						</label>
@@ -148,15 +148,19 @@ export function SessionCleanerPage() {
 					{/* Disk Metrics */}
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 						<Card className="p-4">
-							<span className="text-xs font-medium text-[var(--text-secondary)]">Reclaimable Cache</span>
-							<p className="mt-2 text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
+							<span className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+								Reclaimable Cache
+							</span>
+							<p className="mt-2 font-display text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
 								{formatBytes(scanResult.totalReclaimableBytes)}
 							</p>
 							<p className="mt-1 text-xs text-[var(--text-muted)]">Safe + Medium targets</p>
 						</Card>
 						<Card className="p-4">
-							<span className="text-xs font-medium text-[var(--text-secondary)]">Disk Available</span>
-							<p className="mt-2 text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
+							<span className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+								Disk Available
+							</span>
+							<p className="mt-2 font-display text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
 								{formatBytes(scanResult.availableBytes)}
 							</p>
 							<p className="mt-1 text-xs text-[var(--text-muted)] tabular-nums">
@@ -164,8 +168,10 @@ export function SessionCleanerPage() {
 							</p>
 						</Card>
 						<Card className="p-4">
-							<span className="text-xs font-medium text-[var(--text-secondary)]">Selected for Deletion</span>
-							<p className="mt-2 text-2xl font-semibold text-[var(--accent)] tabular-nums">
+							<span className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+								Selected for Deletion
+							</span>
+							<p className="mt-2 font-display text-2xl font-semibold text-[var(--rarity-violet)] tabular-nums">
 								{formatBytes(selectedSummary.bytes)}
 							</p>
 							<p className="mt-1 text-xs text-[var(--text-muted)] tabular-nums">
@@ -291,7 +297,7 @@ export function SessionCleanerPage() {
 						</p>
 
 						{selectedSummary.hasWipe && (
-							<div className="mt-4 space-y-2 rounded-[4px] border border-[var(--status-danger)]/40 bg-[var(--status-danger-bg)] p-3">
+							<div className="mt-4 space-y-2 rounded-xl border border-[var(--status-danger)]/40 bg-[var(--status-danger-bg)] p-3">
 								<p className="text-xs font-medium text-[var(--status-danger)]">
 									Wipe mode selected: full app profile directories (logins, history, settings) will be deleted. Type WIPE
 									below to confirm.
@@ -301,7 +307,7 @@ export function SessionCleanerPage() {
 									value={wipeConfirmText}
 									onChange={(e) => setWipeConfirmText(e.target.value)}
 									placeholder="Type WIPE"
-									className="h-8 w-full rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 font-mono text-xs text-[var(--text-primary)] focus:outline-none"
+									className="h-9 w-full rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 font-mono text-xs text-[var(--text-primary)] focus:outline-none"
 								/>
 							</div>
 						)}
