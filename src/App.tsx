@@ -4,19 +4,20 @@ import { OverviewPage } from './features/overview/ui/OverviewPage';
 import { SalahPage } from './features/salah/ui/SalahPage';
 import { SessionCleanerPage } from './features/session-cleaner/ui/SessionCleanerPage';
 import { SettingsPage } from './features/settings/ui/SettingsPage';
+import { TypingPage } from './features/typing/ui/TypingPage';
 import { XpRncpPage } from './features/xp-rncp/ui/XpRncpPage';
 import type { AppSettings, Auth42Status, FeatureRoute, FortyTwoCursusSnapshot, SalahSettings } from './shared/ipc/channels';
 import { getAppBridge } from './shared/services/bridge';
-import { useAvatarImage } from './shared/services/avatar';
 import { DiamondBullet, FourPointStar } from './shared/ui';
 
 const NAV_ITEMS: { id: FeatureRoute; label: string }[] = [
-	{ id: 'overview', label: 'OVERVIEW' },
-	{ id: 'xp-rncp', label: 'XP & RNCP' },
-	{ id: 'leaderboard', label: 'LEADERBOARD' },
-	{ id: 'session-cleaner', label: 'SESSION CLEANER' },
-	{ id: 'salah', label: 'SALAH REMINDERS' },
-	{ id: 'settings', label: 'SETTINGS' },
+	{ id: 'overview', label: 'HANDBOOK' },
+	{ id: 'xp-rncp', label: 'RNCP ASCENSION' },
+	{ id: 'leaderboard', label: 'RANKS' },
+	{ id: 'typing', label: 'PRIMOTYPE' },
+	{ id: 'session-cleaner', label: 'CLEANSE' },
+	{ id: 'salah', label: 'SALAH' },
+	{ id: 'settings', label: 'MENU' },
 ];
 
 export default function App() {
@@ -85,7 +86,6 @@ export default function App() {
 
 	const activeLogin = lookedUpLogin || remoteCursus?.login || authStatus.login || null;
 	const activeAvatarUrl = remoteCursus?.avatarUrl ?? authStatus.avatarUrl ?? null;
-	const activeAvatarImage = useAvatarImage(activeAvatarUrl);
 
 	useEffect(() => {
 		setSidebarAvatarFailed(false);
@@ -225,9 +225,9 @@ export default function App() {
 
 				<div className="flex items-center justify-between gap-2 border-t border-[var(--border-sidebar)] px-4 py-3.5">
 					<div className="flex min-w-0 items-center gap-2.5">
-						{activeAvatarImage && !sidebarAvatarFailed ? (
+						{activeAvatarUrl && !sidebarAvatarFailed ? (
 							<img
-								src={activeAvatarImage}
+								src={activeAvatarUrl}
 								alt={activeLogin || '42 user'}
 								referrerPolicy="no-referrer"
 								onError={() => setSidebarAvatarFailed(true)}
@@ -289,6 +289,7 @@ export default function App() {
 						<LeaderboardPage settings={settings} authStatus={authStatus} onUserRankDetected={setUserRank} />
 					)}
 					{route === 'session-cleaner' && <SessionCleanerPage />}
+					{route === 'typing' && <TypingPage />}
 					{route === 'salah' && <SalahPage settings={settings} onUpdateSalahSettings={handleUpdateSalahSettings} />}
 					{route === 'settings' && (
 						<SettingsPage

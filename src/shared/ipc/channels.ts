@@ -7,7 +7,6 @@ export const IPC_CHANNELS = {
 	AUTH_42_LOGOUT: 'auth42:logout',
 	AUTH_42_SAVE_CREDENTIALS: 'auth42:saveCredentials',
 	AUTH_42_CLEAR_CREDENTIALS: 'auth42:clearCredentials',
-	AUTH_42_AVATAR: 'auth42:avatar',
 	XP_GET_CURSUS: 'xp:getCursus',
 	XP_LOOKUP_USER: 'xp:lookupUser',
 	LEADERBOARD_FETCH: 'leaderboard:fetch',
@@ -20,7 +19,7 @@ export const IPC_CHANNELS = {
 
 export type ThemeMode = 'light' | 'dark';
 
-export type FeatureRoute = 'overview' | 'xp-rncp' | 'leaderboard' | 'session-cleaner' | 'salah' | 'settings';
+export type FeatureRoute = 'overview' | 'xp-rncp' | 'leaderboard' | 'typing' | 'session-cleaner' | 'salah' | 'settings';
 
 export type SalahCalculationMethod = 2 | 3 | 4 | 5 | 12 | 13 | 15;
 
@@ -185,7 +184,6 @@ export interface AppBridgeAPI {
 	logout42: () => Promise<Auth42Status>;
 	save42Credentials: (req: Save42CredentialsRequest) => Promise<Auth42Status>;
 	clear42Credentials: () => Promise<Auth42Status>;
-	getAvatarImage: (url: string) => Promise<string | null>;
 	getUserCursus: (forceRefresh?: boolean) => Promise<FortyTwoCursusSnapshot | null>;
 	lookupUserCursus: (login: string) => Promise<FortyTwoCursusSnapshot | null>;
 	fetchLeaderboard: (query: LeaderboardQuery) => Promise<LeaderboardResponse>;
