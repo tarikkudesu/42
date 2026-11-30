@@ -1,0 +1,140 @@
+import { app, type BrowserWindow, ipcMain } from 'electron';
+import {
+  IPC_CHANNELS,
+  type AppSettings,
+  type CleanerExecuteRequest,
+  type LeaderboardQuery,
+  type SalahSettings,
+  type Save42CredentialsRequest,
+} from '../../src/shared/ipc/channels.js';
+import { executeCleanTargets, scanCleanTargets } from './cleaner.cjs';
+import {
+  clear42Credentials,
+  fetchLeaderboard,
+  getAuthStatus,
+  getUserCursus,
+  loginWith42,
+  logout42,
+  lookupUserCursus,
+  save42Credentials,
+} from './fortyTwo.cjs';
+import { getSalahTimes, sendSalahOsNotification } from './salah.cjs';
+import { getSettings, updateSettings } from './store.cjs';
+import { updateTrayPrayerStatus } from './tray.cjs';
+
+export function registerIpcHandlers(getMainWindow: () => BrowserWindow | null): void {
+  ipcMain.handle(IPC_CHANNELS.APP_GET_INFO, () => ({
+    runtime: 'electron' as const,
+    platform: process.platform,
+    version: app.getVersion(),
+  }));
+
+  ipcMain.handle(IPC_CHANNELS.SETTINGS_GET, () => getSettings());
+
+  ipcMain.handle(IPC_CHANNELS.SETTINGS_UPDATE, (_event, patch: unknown) => {
+    if (!patch || typeof patch !== 'object') {
+      throw new Error('Invalid settings payload.');
+    }
+    return updateSettings(patch as Partial<AppSettings>);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.AUTH_42_STATUS, () => getAuthStatus());
+
+  ipcMain.handle(IPC_CHANNELS.AUTH_42_LOGIN, () => loginWith42(getMainWindow()));
+
+  ipcMain.handle(IPC_CHANNELS.AUTH_42_LOGOUT, () => logout42());
+
+  ipcMain.handle(IPC_CHANNELS.AUTH_42_SAVE_CREDENTIALS, (_event, req: unknown) => {
+    if (!req || typeof req !== 'object') {
+      throw new Error('Invalid credentials payload.');
+    }
+    const payload = req as Partial<Save42CredentialsRequest>;
+    if (typeof payload.clientId !== 'string' || typeof payload.clientSecret !== 'string') {
+      throw new Error('Client ID and Client Secret are required.');
+    }
+    if (payload.redirectUri !== undefined && typeof payload.redirectUri !== 'string') {
+      throw new Error('Invalid redirect URI.');
+    }
+    return save42Credentials({
+      clientId: payload.clientId,
+      clientSecret: payload.clientSecret,
+      redirectUri: payload.redirectUri,
+    });
+  });
+
+  ipcMain.handle(IPC_CHANNELS.AUTH_42_CLEAR_CREDENTIALS, () => clear42Credentials());
+
+  ipcMain.handle(IPC_CHANNELS.XP_GET_CURSUS, (_event, forceRefresh: unknown) =>
+    getUserCursus(forceRefresh === true),
+  );
+
+  ipcMain.handle(IPC_CHANNELS.XP_LOOKUP_USER, (_event, login: unknown) => {
+    if (typeof login !== 'string' || !login.trim()) {
+      throw new Error('A valid 42 login is required.');
+    }
+    return lookupUserCursus(login);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.LEADERBOARD_FETCH, (_event, query: unknown) => {
+    if (!query || typeof query !== 'object') {
+      throw new Error('Invalid leaderboard query.');
+    }
+    const q = query as LeaderboardQuery;
+    if (
+      !Number.isFinite(q.campusId) ||
+      !Number.isFinite(q.cursusId) ||
+      !Number.isFinite(q.year) ||
+      !Number.isFinite(q.month) ||
+      !Number.isFinite(q.page)
+    ) {
+      throw new Error('Invalid leaderboard filter parameters.');
+    }
+    return fetchLeaderboard(q);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.CLEANER_SCAN, (_event, includeWipe: unknown) => {
+    if (typeof includeWipe !== 'boolean') {
+      throw new Error('Invalid cleaner scan parameter.');
+    }
+    return scanCleanTargets(includeWipe);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.CLEANER_EXECUTE, (_event, req: unknown) => {
+    if (!req || typeof req !== 'object') {
+      throw new Error('Invalid cleaner execution payload.');
+    }
+    const payload = req as CleanerExecuteRequest;
+    if (
+      payload.confirmed !== true ||
+      !Array.isArray(payload.categoryIds) ||
+      !Array.isArray(payload.wipeAppIds)
+    ) {
+      throw new Error('Explicit user confirmation and valid target lists are required.');
+    }
+    return executeCleanTargets(payload);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.SALAH_GET_TIMES, (_event, settings: unknown) => {
+    if (!settings || typeof settings !== 'object') {
+      throw new Error('Invalid Salah location settings.');
+    }
+    const s = settings as SalahSettings;
+    if (typeof s.city !== 'string' || typeof s.country !== 'string' || !Number.isFinite(s.method)) {
+      throw new Error('Invalid Salah settings.');
+    }
+    return getSalahTimes(s);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.SALAH_TEST_NOTIFICATION, () =>
+    sendSalahOsNotification(
+      'Salah Reminder Active',
+      'OS notifications are enabled and will fire even when the window is closed to tray.',
+    ),
+  );
+
+  ipcMain.on(IPC_CHANNELS.TRAY_UPDATE_STATUS, (_event, label: unknown) => {
+    if (typeof label === 'string') {
+      updateTrayPrayerStatus(label.slice(0, 120));
+    }
+  });
+}

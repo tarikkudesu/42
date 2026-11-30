@@ -1,0 +1,32 @@
+appId: com.fortytwoworkspace.app
+productName: "42"
+copyright: Copyright © 2026 42 Workspace
+
+extraMetadata:
+  main: dist-electron/electron/main/main.cjs
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+
+mac:
+  category: public.app-category.productivity
+  target:
+    - dmg
+    - zip
+
+win:
+  target:
+    - nsis
+
+linux:
+  category: Office
+  target:
+    - AppImage
+  artifactName: "42"
+  executableName: "42"

@@ -1,0 +1,97 @@
+:root {
+	/* Typography Tokens */
+	--font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	/* 8px Spacing Rhythm */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 16px;
+	--space-4: 24px;
+	--space-5: 32px;
+	--space-6: 48px;
+	--space-7: 64px;
+
+	/* Surfaces (Archival Paper & Ink) */
+	--bg-canvas: #fafaf8;
+	--bg-surface: #f4f3ef;
+	--bg-subtle: #ecebe5;
+	--bg-chip: #e9e8e2;
+	--bg-hover: #e4e3dc;
+
+	/* Hairlines & Structural Rules */
+	--border-default: #dcdad2;
+	--border-strong: #141413;
+	--border-hairline: #cfcdc4;
+	--border-dashed: #b2b0a6;
+	--line-leader: #1a1a18;
+	--node-fill: #141413;
+
+	/* Typography Ink */
+	--text-primary: #141413;
+	--text-secondary: #4e4d47;
+	--text-muted: #78766e;
+
+	/* Single Accent (used sparingly: active nav, 1 primary action, 1 highlight) */
+	--accent: #1d4ed8;
+	--accent-hover: #1e40af;
+	--accent-subtle: rgba(29, 78, 216, 0.08);
+	--accent-contrast: #ffffff;
+
+	/* Engraved Hatch Pattern Tokens */
+	--hatch-ink: rgba(20, 20, 19, 0.56);
+	--hatch-muted: rgba(20, 20, 19, 0.16);
+	--hatch-accent: rgba(29, 78, 216, 0.68);
+	--hatch-pitch: 5px;
+	--hatch-stroke-width: 1px;
+
+	/* Semantic Status (always paired with text labels) */
+	--status-success: #15803d;
+	--status-success-bg: #f0fdf4;
+	--status-warning: #a16207;
+	--status-warning-bg: #fefce8;
+	--status-danger: #b91c1c;
+	--status-danger-bg: #fef2f2;
+
+	/* Sharp Architectural Geometry (0–2px max) */
+	--radius-none: 0px;
+	--radius-sm: 2px;
+	--radius-md: 2px;
+}
+
+.dark {
+	/* Inverted Near-Black Engraving System */
+	--bg-canvas: #0d0d0c;
+	--bg-surface: #141412;
+	--bg-subtle: #1c1c19;
+	--bg-chip: #21211e;
+	--bg-hover: #282824;
+
+	--border-default: #292925;
+	--border-strong: #e8e6df;
+	--border-hairline: #31312c;
+	--border-dashed: #4a4942;
+	--line-leader: #d8d6ce;
+	--node-fill: #ecebe4;
+
+	--text-primary: #ecebe4;
+	--text-secondary: #b0aea5;
+	--text-muted: #7b7970;
+
+	--accent: #60a5fa;
+	--accent-hover: #3b82f6;
+	--accent-subtle: rgba(96, 165, 250, 0.14);
+	--accent-contrast: #0d0d0c;
+
+	/* Light Engraving Lines on Near-Black */
+	--hatch-ink: rgba(236, 235, 228, 0.52);
+	--hatch-muted: rgba(236, 235, 228, 0.15);
+	--hatch-accent: rgba(96, 165, 250, 0.72);
+
+	--status-success: #4ade80;
+	--status-success-bg: rgba(74, 222, 128, 0.1);
+	--status-warning: #fbbf24;
+	--status-warning-bg: rgba(251, 191, 36, 0.1);
+	--status-danger: #f87171;
+	--status-danger-bg: rgba(248, 113, 113, 0.1);
+}
