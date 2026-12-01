@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ChessPuzzlesPage } from './features/chess-puzzles/ui/ChessPuzzlesPage';
 import { LeaderboardPage } from './features/leaderboard/ui/LeaderboardPage';
 import { OverviewPage } from './features/overview/ui/OverviewPage';
 import { SalahPage } from './features/salah/ui/SalahPage';
@@ -15,6 +16,7 @@ const NAV_ITEMS: { id: FeatureRoute; label: string }[] = [
 	{ id: 'xp-rncp', label: 'RNCP ASCENSION' },
 	{ id: 'leaderboard', label: 'RANKS' },
 	{ id: 'typing', label: 'PRIMOTYPE' },
+	{ id: 'chess-puzzles', label: 'THE CHESS CHAMBER' },
 	{ id: 'session-cleaner', label: 'CLEANSE' },
 	{ id: 'salah', label: 'SALAH' },
 	{ id: 'settings', label: 'MENU' },
@@ -288,8 +290,9 @@ export default function App() {
 					{route === 'leaderboard' && (
 						<LeaderboardPage settings={settings} authStatus={authStatus} onUserRankDetected={setUserRank} />
 					)}
-					{route === 'session-cleaner' && <SessionCleanerPage />}
 					{route === 'typing' && <TypingPage />}
+					{route === 'chess-puzzles' && <ChessPuzzlesPage />}
+					{route === 'session-cleaner' && <SessionCleanerPage />}
 					{route === 'salah' && <SalahPage settings={settings} onUpdateSalahSettings={handleUpdateSalahSettings} />}
 					{route === 'settings' && (
 						<SettingsPage

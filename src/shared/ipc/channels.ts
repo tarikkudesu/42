@@ -20,7 +20,7 @@ export const IPC_CHANNELS = {
 
 export type ThemeMode = 'light' | 'dark';
 
-export type FeatureRoute = 'overview' | 'xp-rncp' | 'leaderboard' | 'typing' | 'session-cleaner' | 'salah' | 'settings';
+export type FeatureRoute = 'overview' | 'xp-rncp' | 'leaderboard' | 'typing' | 'chess-puzzles' | 'session-cleaner' | 'salah' | 'settings';
 
 export type SalahCalculationMethod = 2 | 3 | 4 | 5 | 12 | 13 | 15;
 
