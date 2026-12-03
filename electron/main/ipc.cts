@@ -9,7 +9,6 @@ import {
   type OpenPgnFileResult,
   type SalahSettings,
   type Save42CredentialsRequest,
-  type StockfishAssetsResult,
 } from '../../src/shared/ipc/channels.js';
 import { executeCleanTargets, scanCleanTargets } from './cleaner.cjs';
 import {
@@ -175,33 +174,5 @@ export function registerIpcHandlers(getMainWindow: () => BrowserWindow | null): 
       fileSize: stats.size,
       content,
     };
-  });
-
-  ipcMain.handle(IPC_CHANNELS.STOCKFISH_GET_ASSETS, async (): Promise<StockfishAssetsResult> => {
-    const candidateDirs = [
-      path.join(__dirname, '../../../dist/stockfish'),
-      path.join(__dirname, '../../../public/stockfish'),
-      path.join(app.getAppPath(), 'dist/stockfish'),
-      path.join(app.getAppPath(), 'public/stockfish'),
-    ];
-
-    for (const dir of candidateDirs) {
-      const jsPath = path.join(dir, 'stockfish-19-lite-single.js');
-      const wasmPath = path.join(dir, 'stockfish-19-lite-single.wasm');
-      try {
-        const [scriptText, wasmBuffer] = await Promise.all([
-          fs.readFile(jsPath, 'utf-8'),
-          fs.readFile(wasmPath),
-        ]);
-        return {
-          scriptText,
-          wasmBytes: new Uint8Array(wasmBuffer),
-        };
-      } catch {
-        // try next candidate directory
-      }
-    }
-
-    throw new Error('Stockfish engine assets were not found in the application bundle.');
   });
 }

@@ -1,5 +1,4 @@
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js';
-import { getAppBridge, isElectronHost } from '../../../shared/services/bridge';
 import type { StockfishDifficultyId, StockfishStyleId } from '../types';
 
 export type ConcreteStyleId = Exclude<StockfishStyleId, 'varied'>;
@@ -156,16 +155,6 @@ interface CandidateLine {
   isMate: boolean;
   mateIn: number | null;
   moveUci: string;
-}
-
-let cachedStockfishAssets: { scriptText: string; wasmBytes: Uint8Array } | null = null;
-
-function getStockfishWorkerUrl(): string {
-  const base = import.meta.env.BASE_URL || '/';
-  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  const jsUrl = new URL(`${normalizedBase}stockfish/stockfish-19-lite-single.js`, window.location.href).href;
-  const wasmUrl = new URL(`${normalizedBase}stockfish/stockfish-19-lite-single.wasm`, window.location.href).href;
-  return `${jsUrl}#${encodeURIComponent(wasmUrl)}`;
 }
 
 function createWorkerFromAssets(assets: {
@@ -349,23 +338,10 @@ export class StockfishEngineClient {
     if (this.readyPromise) return this.readyPromise;
 
     this.readyPromise = (async () => {
-      let worker: Worker;
-      let pendingWasmCopy: Uint8Array | null = null;
-      let blobUrl: string | null = null;
-
-      if (isElectronHost() || window.location.protocol === 'file:') {
-        if (!cachedStockfishAssets) {
-          cachedStockfishAssets = await getAppBridge().getStockfishAssets();
-        }
-        const created = createWorkerFromAssets(cachedStockfishAssets);
-        worker = created.worker;
-        blobUrl = created.blobUrl;
-        pendingWasmCopy = created.wasmCopy;
-        this.blobUrl = blobUrl;
-      } else {
-        worker = new Worker(getStockfishWorkerUrl());
-      }
-
+      const { loadBundledStockfishAssets } = await import('./stockfishAssets');
+      const assets = await loadBundledStockfishAssets();
+      const { worker, blobUrl, wasmCopy: pendingWasmCopy } = createWorkerFromAssets(assets);
+      this.blobUrl = blobUrl;
       this.worker = worker;
 
       await new Promise<void>((resolve, reject) => {

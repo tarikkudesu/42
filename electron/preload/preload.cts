@@ -33,7 +33,6 @@ const appBridge: AppBridgeAPI = {
   testSalahNotification: () => ipcRenderer.invoke(IPC_CHANNELS.SALAH_TEST_NOTIFICATION),
   updateTrayStatus: (label: string) => ipcRenderer.send(IPC_CHANNELS.TRAY_UPDATE_STATUS, label),
   openPgnFile: () => ipcRenderer.invoke(IPC_CHANNELS.PGN_OPEN_FILE),
-  getStockfishAssets: () => ipcRenderer.invoke(IPC_CHANNELS.STOCKFISH_GET_ASSETS),
 };
 
 contextBridge.exposeInMainWorld('appBridge', appBridge);
