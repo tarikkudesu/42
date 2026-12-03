@@ -1,4 +1,5 @@
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js';
+import { getAppBridge, isElectronHost } from '../../../shared/services/bridge';
 import type { StockfishDifficultyId, StockfishStyleId } from '../types';
 
 export type ConcreteStyleId = Exclude<StockfishStyleId, 'varied'>;
@@ -157,10 +158,61 @@ interface CandidateLine {
   moveUci: string;
 }
 
+let cachedStockfishAssets: { scriptText: string; wasmBytes: Uint8Array } | null = null;
+
 function getStockfishWorkerUrl(): string {
   const base = import.meta.env.BASE_URL || '/';
   const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  return new URL(`${normalizedBase}stockfish/stockfish-19-lite-single.js`, window.location.href).href;
+  const jsUrl = new URL(`${normalizedBase}stockfish/stockfish-19-lite-single.js`, window.location.href).href;
+  const wasmUrl = new URL(`${normalizedBase}stockfish/stockfish-19-lite-single.wasm`, window.location.href).href;
+  return `${jsUrl}#${encodeURIComponent(wasmUrl)}`;
+}
+
+function createWorkerFromAssets(assets: {
+  scriptText: string;
+  wasmBytes: Uint8Array;
+}): { worker: Worker; blobUrl: string; wasmCopy: Uint8Array } {
+  const bootstrap = `
+(() => {
+  const origFetch = typeof self.fetch === 'function' ? self.fetch.bind(self) : null;
+  let resolveWasm;
+  const wasmPromise = new Promise((resolve) => {
+    resolveWasm = resolve;
+  });
+  function onInit(ev) {
+    if (ev && ev.data && ev.data.__stockfishWasmBytes) {
+      self.removeEventListener('message', onInit);
+      if (typeof ev.stopImmediatePropagation === 'function') {
+        ev.stopImmediatePropagation();
+      }
+      resolveWasm(ev.data.__stockfishWasmBytes);
+    }
+  }
+  self.addEventListener('message', onInit);
+  self.fetch = function(input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.includes('.wasm')) {
+      return wasmPromise.then(
+        (bytes) =>
+          new Response(bytes, {
+            status: 200,
+            statusText: 'OK',
+            headers: { 'Content-Type': 'application/wasm' },
+          }),
+      );
+    }
+    if (origFetch) return origFetch(input, init);
+    return Promise.reject(new Error('Fetch unavailable: ' + url));
+  };
+})();
+`;
+  const blob = new Blob([bootstrap, '\n;\n', assets.scriptText], {
+    type: 'application/javascript',
+  });
+  const blobUrl = URL.createObjectURL(blob);
+  const worker = new Worker(`${blobUrl}#stockfish.wasm`);
+  const wasmCopy = new Uint8Array(assets.wasmBytes);
+  return { worker, blobUrl, wasmCopy };
 }
 
 function squareCoords(sq: Square): { file: number; rank: number } {
@@ -278,17 +330,58 @@ export class StockfishEngineClient {
   private activeListener: ((line: string) => void) | null = null;
   private queue: Promise<void> = Promise.resolve();
 
+  private blobUrl: string | null = null;
+
+  private cleanupWorker(): void {
+    if (this.worker) {
+      this.worker.terminate();
+      this.worker = null;
+    }
+    if (this.blobUrl) {
+      URL.revokeObjectURL(this.blobUrl);
+      this.blobUrl = null;
+    }
+    this.readyPromise = null;
+    this.activeListener = null;
+  }
+
   private initWorker(): Promise<void> {
     if (this.readyPromise) return this.readyPromise;
 
-    this.readyPromise = new Promise<void>((resolve, reject) => {
-      try {
-        const worker = new Worker(getStockfishWorkerUrl());
-        this.worker = worker;
+    this.readyPromise = (async () => {
+      let worker: Worker;
+      let pendingWasmCopy: Uint8Array | null = null;
+      let blobUrl: string | null = null;
 
+      if (isElectronHost() || window.location.protocol === 'file:') {
+        if (!cachedStockfishAssets) {
+          cachedStockfishAssets = await getAppBridge().getStockfishAssets();
+        }
+        const created = createWorkerFromAssets(cachedStockfishAssets);
+        worker = created.worker;
+        blobUrl = created.blobUrl;
+        pendingWasmCopy = created.wasmCopy;
+        this.blobUrl = blobUrl;
+      } else {
+        worker = new Worker(getStockfishWorkerUrl());
+      }
+
+      this.worker = worker;
+
+      await new Promise<void>((resolve, reject) => {
         let uciOk = false;
+        let settled = false;
+
+        const fail = (err: Error) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeout);
+          this.cleanupWorker();
+          reject(err);
+        };
+
         const timeout = window.setTimeout(() => {
-          reject(new Error('Stockfish engine timed out during initialization.'));
+          fail(new Error('Stockfish engine timed out during initialization.'));
         }, 12_000);
 
         worker.onmessage = (event: MessageEvent<string>) => {
@@ -300,7 +393,13 @@ export class StockfishEngineClient {
             return;
           }
           if (uciOk && line === 'readyok') {
+            if (settled) return;
+            settled = true;
             window.clearTimeout(timeout);
+            if (blobUrl) {
+              URL.revokeObjectURL(blobUrl);
+              if (this.blobUrl === blobUrl) this.blobUrl = null;
+            }
             worker.onmessage = (ev: MessageEvent<string>) => {
               const msg = typeof ev.data === 'string' ? ev.data : String(ev.data ?? '');
               this.activeListener?.(msg);
@@ -310,26 +409,27 @@ export class StockfishEngineClient {
         };
 
         worker.onerror = (err) => {
-          window.clearTimeout(timeout);
-          reject(new Error(err.message || 'Stockfish worker failed to load.'));
+          fail(new Error(err.message || 'Stockfish worker failed to load.'));
         };
 
+        if (pendingWasmCopy) {
+          worker.postMessage(
+            { __stockfishWasmBytes: pendingWasmCopy },
+            [pendingWasmCopy.buffer],
+          );
+        }
         worker.postMessage('uci');
-      } catch (err) {
-        reject(err instanceof Error ? err : new Error('Failed to start Stockfish worker.'));
-      }
+      });
+    })().catch((err) => {
+      this.cleanupWorker();
+      throw err instanceof Error ? err : new Error('Failed to start Stockfish worker.');
     });
 
     return this.readyPromise;
   }
 
   public terminate(): void {
-    if (this.worker) {
-      this.worker.terminate();
-      this.worker = null;
-    }
-    this.readyPromise = null;
-    this.activeListener = null;
+    this.cleanupWorker();
   }
 
   public stopSearch(): void {

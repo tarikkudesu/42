@@ -428,6 +428,21 @@ const browserFallbackBridge: AppBridgeAPI = {
   async openPgnFile() {
     return { cancelled: true };
   },
+  async getStockfishAssets() {
+    const base = import.meta.env.BASE_URL || './';
+    const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+    const jsUrl = new URL(`${normalizedBase}stockfish/stockfish-19-lite-single.js`, window.location.href).href;
+    const wasmUrl = new URL(`${normalizedBase}stockfish/stockfish-19-lite-single.wasm`, window.location.href).href;
+    const [jsRes, wasmRes] = await Promise.all([fetch(jsUrl), fetch(wasmUrl)]);
+    if (!jsRes.ok || !wasmRes.ok) {
+      throw new Error('Failed to fetch Stockfish assets.');
+    }
+    const [scriptText, wasmBuf] = await Promise.all([jsRes.text(), wasmRes.arrayBuffer()]);
+    return {
+      scriptText,
+      wasmBytes: new Uint8Array(wasmBuf),
+    };
+  },
 };
 
 export function getAppBridge(): AppBridgeAPI {

@@ -16,6 +16,7 @@ export const IPC_CHANNELS = {
   SALAH_TEST_NOTIFICATION: 'salah:testNotification',
   TRAY_UPDATE_STATUS: 'tray:updateStatus',
   PGN_OPEN_FILE: 'pgn:openFile',
+  STOCKFISH_GET_ASSETS: 'stockfish:getAssets',
 } as const;
 
 export type ThemeMode = 'light' | 'dark';
@@ -193,6 +194,11 @@ export interface OpenPgnFileResult {
   content?: string;
 }
 
+export interface StockfishAssetsResult {
+  scriptText: string;
+  wasmBytes: Uint8Array;
+}
+
 export interface AppBridgeAPI {
   getAppInfo: () => Promise<{ runtime: 'electron' | 'web'; platform: string; version: string }>;
   getSettings: () => Promise<AppSettings>;
@@ -211,6 +217,7 @@ export interface AppBridgeAPI {
   testSalahNotification: () => Promise<SalahNotificationResult>;
   updateTrayStatus: (label: string) => void;
   openPgnFile: () => Promise<OpenPgnFileResult>;
+  getStockfishAssets: () => Promise<StockfishAssetsResult>;
 }
 
 declare global {
