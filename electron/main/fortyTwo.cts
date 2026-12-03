@@ -16,7 +16,6 @@ import { appStore } from './store.cjs';
 const DEFAULT_API_BASE = 'https://api.intra.42.fr';
 const LEADERBOARD_TTL_MS = 20 * 60 * 1000; // Ported 20-minute TTL from The-Official-New-Leets
 const MAIN_CURSUS_ID = 21;
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
 let clientCredsToken: { value: string; expiresAt: number } | null = null;
 const leaderboardCache = new Map<string, { entries: LeaderboardEntry[]; fetchedAt: number }>();
@@ -233,40 +232,6 @@ async function getClientCredentialsToken(): Promise<string> {
   return clientCredsToken.value;
 }
 
-export async function getAvatarImage(rawUrl: string): Promise<string | null> {
-  let url: URL;
-  try {
-    url = new URL(rawUrl);
-  } catch {
-    return null;
-  }
-  if (url.protocol !== 'https:' || url.hostname !== 'cdn.intra.42.fr' || url.port || url.username || url.password) return null;
-  const accessToken = appStore.get('authTokens').accessToken ?? await getClientCredentialsToken();
-  const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-    redirect: 'error',
-    signal: AbortSignal.timeout(15_000),
-  });
-  const contentType = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
-  if (!response.ok || !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(contentType || '')) return null;
-  if (Number(response.headers.get('content-length')) > MAX_AVATAR_BYTES) return null;
-  const reader = response.body?.getReader();
-  if (!reader) return null;
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > MAX_AVATAR_BYTES) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  return `data:${contentType};base64,${Buffer.concat(chunks).toString('base64')}`;
-}
-
 interface Raw42Profile {
   id: number;
   login: string;
@@ -406,10 +371,10 @@ export async function loginWith42(parent: BrowserWindow | null): Promise<Auth42S
       modal: Boolean(parent),
       title: 'Sign in with 42 Intra',
       webPreferences: {
-        devTools: !app.isPackaged,
         contextIsolation: true,
         nodeIntegration: false,
         sandbox: true,
+        devTools: !app.isPackaged,
       },
     });
 

@@ -2,5 +2,5 @@ import type { LeaderboardQuery, LeaderboardResponse } from '../../../shared/ipc/
 import { getAppBridge } from '../../../shared/services/bridge';
 
 export async function fetchLeaderboardData(query: LeaderboardQuery): Promise<LeaderboardResponse> {
-	return getAppBridge().fetchLeaderboard(query);
+  return getAppBridge().fetchLeaderboard(query);
 }

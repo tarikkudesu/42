@@ -147,7 +147,9 @@ export function SalahPage({ settings, onUpdateSalahSettings }: SalahPageProps) {
 								return (
 									<div
 										key={prayer.name}
-										className={`flex items-center justify-between px-5 py-3.5 ${isNext ? 'bg-hatch-muted' : ''}`}
+										className={`flex items-center justify-between px-5 py-3.5 ${
+											isNext ? 'bg-hatch-muted' : ''
+										}`}
 									>
 										<div className="flex items-center gap-3">
 											<DiamondBullet accent={isNext} size={7} />

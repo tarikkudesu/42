@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ChessPuzzlesPage } from './features/chess-puzzles/ui/ChessPuzzlesPage';
+import { ChessSettingsPage } from './features/chess-puzzles/ui/ChessSettingsPage';
+import { ChessStockfishPage } from './features/chess-puzzles/ui/ChessStockfishPage';
 import { LeaderboardPage } from './features/leaderboard/ui/LeaderboardPage';
 import { OverviewPage } from './features/overview/ui/OverviewPage';
 import { SalahPage } from './features/salah/ui/SalahPage';
@@ -15,8 +17,10 @@ const NAV_ITEMS: { id: FeatureRoute; label: string }[] = [
 	{ id: 'overview', label: 'HANDBOOK' },
 	{ id: 'xp-rncp', label: 'RNCP ASCENSION' },
 	{ id: 'leaderboard', label: 'RANKS' },
-	{ id: 'typing', label: 'PRIMOTYPE' },
+	{ id: 'chess-stockfish', label: 'THE CHESS TRIAL' },
 	{ id: 'chess-puzzles', label: 'THE CHESS CHAMBER' },
+	{ id: 'chess-settings', label: 'CHESS REFINEMENT' },
+	{ id: 'typing', label: 'PRIMOTYPE' },
 	{ id: 'session-cleaner', label: 'CLEANSE' },
 	{ id: 'salah', label: 'SALAH' },
 	{ id: 'settings', label: 'MENU' },
@@ -181,10 +185,10 @@ export default function App() {
 	};
 
 	return (
-		<div className="relative flex h-screen w-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+		<div className="relative flex h-dvh w-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
 			{/* Left Flat Slate-Navy Vertical Menu */}
-			<aside className="relative flex w-60 shrink-0 flex-col border-r border-[var(--border-sidebar)] bg-[var(--bg-sidebar)] text-[var(--text-sidebar)]">
-				<div className="flex h-16 items-center gap-2.5 border-b border-[var(--border-sidebar)] px-5">
+			<aside className="relative flex h-full min-h-0 w-60 shrink-0 flex-col overflow-hidden border-r border-[var(--border-sidebar)] bg-[var(--bg-sidebar)] text-[var(--text-sidebar)]">
+				<div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-[var(--border-sidebar)] px-5">
 					<span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--bg-sidebar-elevated)]">
 						<FourPointStar size={12} />
 					</span>
@@ -195,7 +199,7 @@ export default function App() {
 					</div>
 				</div>
 
-				<nav aria-label="Primary navigation" className="flex-1 space-y-1.5 px-3.5 py-6">
+				<nav aria-label="Primary navigation" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3.5 py-4">
 					{NAV_ITEMS.map((item) => {
 						const active = route === item.id;
 						return (
@@ -203,7 +207,7 @@ export default function App() {
 								key={item.id}
 								type="button"
 								onClick={() => setRoute(item.id)}
-								className={`group flex w-full cursor-pointer items-center gap-3 rounded-full border px-3.5 py-2.5 text-left font-sans text-[11px] font-semibold uppercase tracking-[0.12em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] ${
+								className={`group flex w-full cursor-pointer items-center gap-3 rounded-full border px-3.5 py-2 text-left font-sans text-[11px] font-semibold uppercase tracking-[0.12em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] ${
 									active
 										? 'border-[var(--gold)] bg-[var(--bg-sidebar-elevated)] text-[var(--gold)]'
 										: 'border-transparent text-[var(--text-sidebar-muted)] hover:bg-[var(--bg-sidebar-elevated)] hover:text-[var(--text-sidebar)]'
@@ -225,7 +229,7 @@ export default function App() {
 					})}
 				</nav>
 
-				<div className="flex items-center justify-between gap-2 border-t border-[var(--border-sidebar)] px-4 py-3.5">
+				<div className="flex shrink-0 items-center justify-between gap-2 border-t border-[var(--border-sidebar)] px-4 py-3.5">
 					<div className="flex min-w-0 items-center gap-2.5">
 						{activeAvatarUrl && !sidebarAvatarFailed ? (
 							<img
@@ -261,8 +265,20 @@ export default function App() {
 			</aside>
 
 			{/* Main Content Canvas */}
-			<main className="canvas-texture min-w-0 flex-1 overflow-y-auto px-6 py-7 lg:px-12 lg:py-9">
-				<div className="mx-auto max-w-5xl">
+			<main
+				className={`canvas-texture min-w-0 flex-1 px-5 py-4 lg:px-8 lg:py-5 ${
+					route === 'chess-puzzles' || route === 'chess-stockfish' || route === 'chess-settings' || route === 'typing'
+						? 'overflow-hidden'
+						: 'overflow-y-auto [scrollbar-gutter:stable]'
+				}`}
+			>
+				<div
+					className={`mx-auto w-full max-w-[1200px] ${
+						route === 'chess-puzzles' || route === 'chess-stockfish' || route === 'chess-settings' || route === 'typing'
+							? 'h-full min-h-0'
+							: ''
+					}`}
+				>
 					{route === 'overview' && (
 						<OverviewPage
 							settings={settings}
@@ -290,8 +306,10 @@ export default function App() {
 					{route === 'leaderboard' && (
 						<LeaderboardPage settings={settings} authStatus={authStatus} onUserRankDetected={setUserRank} />
 					)}
+					{route === 'chess-puzzles' && <ChessPuzzlesPage onOpenChessSettings={() => setRoute('chess-settings')} />}
+					{route === 'chess-stockfish' && <ChessStockfishPage onOpenChessSettings={() => setRoute('chess-settings')} />}
+					{route === 'chess-settings' && <ChessSettingsPage />}
 					{route === 'typing' && <TypingPage />}
-					{route === 'chess-puzzles' && <ChessPuzzlesPage />}
 					{route === 'session-cleaner' && <SessionCleanerPage />}
 					{route === 'salah' && <SalahPage settings={settings} onUpdateSalahSettings={handleUpdateSalahSettings} />}
 					{route === 'settings' && (

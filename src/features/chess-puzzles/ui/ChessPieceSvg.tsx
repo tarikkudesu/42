@@ -29,6 +29,134 @@ export function ChessPieceSvg({
   const detail = isWhite ? '#2c3242' : '#d8ceb8';
   const label = `${isWhite ? 'White' : 'Black'} ${PIECE_LABEL[type]}`;
 
+  if (pieceSet === 'royal') {
+    const royalFill = isWhite ? '#fdfaf2' : '#212636';
+    const royalStroke = isWhite ? '#5e4926' : '#0f121c';
+    const goldTrim = isWhite ? '#b58d42' : '#d3bc8e';
+
+    return (
+      <svg viewBox="0 0 45 45" className={className} role="img" aria-label={label}>
+        {type === 'p' && (
+          <g fill={royalFill} stroke={royalStroke} strokeWidth="1.65" strokeLinejoin="round">
+            <circle cx="22.5" cy="12" r="4.3" />
+            <path d="M18 17.5h9l-1.5 6.5h-6z" />
+            <path d="M13 37.5c0-5.8 4.2-10.2 9.5-10.2S32 31.7 32 37.5H13z" />
+            <path d="M17.2 19.5h10.6" stroke={goldTrim} strokeWidth="1.5" strokeLinecap="round" />
+            <rect x="11" y="36" width="23" height="3.2" rx="1.6" fill={goldTrim} stroke={royalStroke} strokeWidth="1.2" />
+          </g>
+        )}
+
+        {type === 'r' && (
+          <g fill={royalFill} stroke={royalStroke} strokeWidth="1.65" strokeLinejoin="round">
+            <path d="M11 9.5h4.5v3.5h4.5V9.5h5V13h4.5V9.5H34v7.5l-2.5 2.5v13.5l2.5 3v3H11v-3l2.5-3V19.5L11 17V9.5z" />
+            <path d="M13.5 19.5h18M13.5 33h18" stroke={goldTrim} strokeWidth="1.5" fill="none" />
+            <rect x="10.5" y="35.8" width="24" height="3.2" rx="1.4" fill={goldTrim} stroke={royalStroke} strokeWidth="1.2" />
+          </g>
+        )}
+
+        {type === 'n' && (
+          <g fill={royalFill} stroke={royalStroke} strokeWidth="1.65" strokeLinejoin="round">
+            <path d="M13.5 36.5h20.5v-2.5l-2.5-2c1.5-10.5-1.5-20-10-23l-2-3.5-2 3.5-7 7.5 2 3.5 5-2 1.5 2.5c-4 3-7 7.5-7 13.5l1.5 2.5z" />
+            <path d="M21.5 9.5c4.5 3.5 6.8 9.8 6.3 18.5" stroke={goldTrim} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+            <circle cx="17" cy="15.5" r="1.2" fill={goldTrim} stroke="none" />
+            <rect x="11" y="35.8" width="23" height="3.2" rx="1.4" fill={goldTrim} stroke={royalStroke} strokeWidth="1.2" />
+          </g>
+        )}
+
+        {type === 'b' && (
+          <g fill={royalFill} stroke={royalStroke} strokeWidth="1.65" strokeLinejoin="round">
+            <circle cx="22.5" cy="7.8" r="2.5" fill={goldTrim} />
+            <path d="M22.5 10.8c-6.5 4.2-8.5 11.2-5.5 18h11c3-6.8 1-13.8-5.5-18z" />
+            <path d="M22.5 15.8v7M19 19.3h7" stroke={goldTrim} strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M14.5 35.5l2.5-6.7h11l2.5 6.7z" />
+            <rect x="11" y="35.8" width="23" height="3.2" rx="1.4" fill={goldTrim} stroke={royalStroke} strokeWidth="1.2" />
+          </g>
+        )}
+
+        {type === 'q' && (
+          <g fill={royalFill} stroke={royalStroke} strokeWidth="1.6" strokeLinejoin="round">
+            <circle cx="7.5" cy="13.5" r="2.2" fill={goldTrim} />
+            <circle cx="14.5" cy="9.5" r="2.2" fill={goldTrim} />
+            <circle cx="22.5" cy="8" r="2.4" fill={goldTrim} />
+            <circle cx="30.5" cy="9.5" r="2.2" fill={goldTrim} />
+            <circle cx="37.5" cy="13.5" r="2.2" fill={goldTrim} />
+            <path d="M12 34L8.5 15.8l6.8 9.4 1.2-13.2 6 12.6 6-12.6 1.2 13.2 6.8-9.4L33 34z" />
+            <path d="M13 31.5h19" stroke={goldTrim} strokeWidth="1.4" />
+            <rect x="10.5" y="35" width="24" height="3.8" rx="1.6" fill={goldTrim} stroke={royalStroke} strokeWidth="1.2" />
+          </g>
+        )}
+
+        {type === 'k' && (
+          <g fill={royalFill} stroke={royalStroke} strokeWidth="1.65" strokeLinejoin="round">
+            <path d="M22.5 5.5v7.5M18.8 9.2h7.4" stroke={goldTrim} strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M13.5 34c-4-4-5-11.5-1.5-16 3-3.5 8-1.5 10.5 3.5 2.5-5 7.5-7 10.5-3.5 3.5 4.5 2.5 12-1.5 16z" />
+            <path d="M14.5 31.5h16" stroke={goldTrim} strokeWidth="1.4" />
+            <rect x="10.5" y="35" width="24" height="3.8" rx="1.6" fill={goldTrim} stroke={royalStroke} strokeWidth="1.2" />
+          </g>
+        )}
+      </svg>
+    );
+  }
+
+  if (pieceSet === 'alpha') {
+    const alphaFill = isWhite ? '#ffffff' : '#1b202b';
+    const alphaStroke = isWhite ? '#1b202b' : '#0b0e14';
+    const alphaDetail = isWhite ? '#1b202b' : '#f1ede4';
+
+    return (
+      <svg viewBox="0 0 45 45" className={className} role="img" aria-label={label}>
+        {type === 'p' && (
+          <g fill={alphaFill} stroke={alphaStroke} strokeWidth="1.9" strokeLinejoin="round">
+            <circle cx="22.5" cy="13" r="4.8" />
+            <path d="M17.5 19.5h10c-1 5 2 8.5 5 12.5v6.5h-20V32c3-4 6-7.5 5-12.5z" />
+          </g>
+        )}
+
+        {type === 'r' && (
+          <g fill={alphaFill} stroke={alphaStroke} strokeWidth="1.9" strokeLinejoin="round">
+            <path d="M10.5 10h5v4h4.5v-4h5v4h4.5v-4h5v7.5l-3 3v12l3 3v3h-24v-3l3-3v-12l-3-3V10z" />
+            <path d="M14 21h17M14 32.5h17" stroke={alphaDetail} strokeWidth="1.4" fill="none" />
+          </g>
+        )}
+
+        {type === 'n' && (
+          <g fill={alphaFill} stroke={alphaStroke} strokeWidth="1.9" strokeLinejoin="round">
+            <path d="M11 38.5h23v-4c0-9-2-19.5-10-23.5l-2-4-2.5 3.5-8.5 8 2.5 4 5.5-2.5 1.5 2.5c-4.5 3-7 7.5-7 13.5l-2.5 2.5z" />
+            <circle cx="17.5" cy="16" r="1.2" fill={alphaDetail} stroke="none" />
+          </g>
+        )}
+
+        {type === 'b' && (
+          <g fill={alphaFill} stroke={alphaStroke} strokeWidth="1.9" strokeLinejoin="round">
+            <circle cx="22.5" cy="8" r="2.6" />
+            <path d="M22.5 11.5c-7 4-9 11-6 18h12c3-7 1-14-6-18z" />
+            <path d="M18.5 20.5l8 0M22.5 16.5v8" stroke={alphaDetail} strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M12 38.5l3-7h15l3 7z" />
+          </g>
+        )}
+
+        {type === 'q' && (
+          <g fill={alphaFill} stroke={alphaStroke} strokeWidth="1.8" strokeLinejoin="round">
+            <path d="M11.5 33L7.5 13l7.5 9.5 3-12 4.5 11.5L27 10.5l3 12L37.5 13l-4 20z" />
+            <circle cx="7.5" cy="11.5" r="2" />
+            <circle cx="18" cy="9" r="2" />
+            <circle cx="27" cy="9" r="2" />
+            <circle cx="37.5" cy="11.5" r="2" />
+            <rect x="11" y="34" width="23" height="4.5" rx="1.2" />
+          </g>
+        )}
+
+        {type === 'k' && (
+          <g fill={alphaFill} stroke={alphaStroke} strokeWidth="1.9" strokeLinejoin="round">
+            <path d="M22.5 6v7M19 9.5h7" stroke={alphaStroke} strokeWidth="2.3" strokeLinecap="round" />
+            <path d="M12.5 33.5c-4-4-4.5-11.5-1-16 3-3.5 8.5-1.5 11 4 2.5-5.5 8-7.5 11-4 3.5 4.5 3 12-1 16z" />
+            <rect x="11" y="34" width="23" height="4.5" rx="1.2" />
+          </g>
+        )}
+      </svg>
+    );
+  }
+
   if (pieceSet === 'neo') {
     const neoFill = isWhite ? '#ffffff' : '#1f2636';
     const neoStroke = isWhite ? '#2e3545' : '#0f1420';

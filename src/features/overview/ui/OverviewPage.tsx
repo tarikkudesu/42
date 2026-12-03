@@ -8,7 +8,16 @@ import type {
 	SalahScheduleResult,
 } from '../../../shared/ipc/channels';
 import { getAppBridge, isElectronHost } from '../../../shared/services/bridge';
-import { Callout, DashedPanel, DiamondBullet, FourPointStar, GoldDivider, HatchFill, HatchedRing, LeaderLine } from '../../../shared/ui';
+import {
+	Callout,
+	DashedPanel,
+	DiamondBullet,
+	FourPointStar,
+	GoldDivider,
+	HatchFill,
+	HatchedRing,
+	LeaderLine,
+} from '../../../shared/ui';
 import { formatBytes, formatCountdown } from '../../../shared/utils/format';
 import { computeNextPrayer, loadSalahSchedule } from '../../salah/services/salahService';
 import { getTitleProgress } from '../../xp-rncp/services/calculator';

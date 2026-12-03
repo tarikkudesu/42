@@ -7,6 +7,13 @@ export { HatchFill, HatchPatternDefs } from './HatchFill';
 export { HatchedRing, type RingAnchorNode } from './HatchedRing';
 export { LabelChip } from './LabelChip';
 export { LeaderLine, SquareNode } from './LeaderLine';
-export { CornerOrnaments, DiamondBullet, ElementEmblem, FourPointStar, GoldDivider, type ElementEmblemKind } from './Ornaments';
+export {
+  CornerOrnaments,
+  DiamondBullet,
+  ElementEmblem,
+  FourPointStar,
+  GoldDivider,
+  type ElementEmblemKind,
+} from './Ornaments';
 export { PageHeader } from './PageHeader';
 export { StatusTag } from './StatusTag';

@@ -1,16 +1,18 @@
-import { app, type BrowserWindow, ipcMain } from 'electron';
+import { app, type BrowserWindow, dialog, ipcMain } from 'electron';
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
 import {
   IPC_CHANNELS,
   type AppSettings,
   type CleanerExecuteRequest,
   type LeaderboardQuery,
+  type OpenPgnFileResult,
   type SalahSettings,
   type Save42CredentialsRequest,
 } from '../../src/shared/ipc/channels.js';
 import { executeCleanTargets, scanCleanTargets } from './cleaner.cjs';
 import {
   clear42Credentials,
-  getAvatarImage,
   fetchLeaderboard,
   getAuthStatus,
   getUserCursus,
@@ -64,11 +66,6 @@ export function registerIpcHandlers(getMainWindow: () => BrowserWindow | null): 
   });
 
   ipcMain.handle(IPC_CHANNELS.AUTH_42_CLEAR_CREDENTIALS, () => clear42Credentials());
-
-  ipcMain.handle(IPC_CHANNELS.AUTH_42_AVATAR, (_event, url: unknown) => {
-    if (typeof url !== 'string') return null;
-    return getAvatarImage(url);
-  });
 
   ipcMain.handle(IPC_CHANNELS.XP_GET_CURSUS, (_event, forceRefresh: unknown) =>
     getUserCursus(forceRefresh === true),
@@ -142,5 +139,40 @@ export function registerIpcHandlers(getMainWindow: () => BrowserWindow | null): 
     if (typeof label === 'string') {
       updateTrayPrayerStatus(label.slice(0, 120));
     }
+  });
+
+  ipcMain.handle(IPC_CHANNELS.PGN_OPEN_FILE, async (): Promise<OpenPgnFileResult> => {
+    const win = getMainWindow();
+    const dialogOptions = {
+      title: 'Select PGN Puzzle File',
+      properties: ['openFile' as const],
+      filters: [
+        { name: 'PGN Chess Files', extensions: ['pgn', 'PGN', 'txt'] },
+        { name: 'All Files', extensions: ['*'] },
+      ],
+    };
+
+    const result = win
+      ? await dialog.showOpenDialog(win, dialogOptions)
+      : await dialog.showOpenDialog(dialogOptions);
+
+    if (result.canceled || result.filePaths.length === 0) {
+      return { cancelled: true };
+    }
+
+    const filePath = result.filePaths[0];
+    const stats = await fs.stat(filePath);
+    const MAX_PGN_BYTES = 128 * 1024 * 1024;
+    if (stats.size > MAX_PGN_BYTES) {
+      throw new Error('PGN file exceeds the 128 MB size limit.');
+    }
+
+    const content = await fs.readFile(filePath, 'utf-8');
+    return {
+      cancelled: false,
+      fileName: path.basename(filePath),
+      fileSize: stats.size,
+      content,
+    };
   });
 }

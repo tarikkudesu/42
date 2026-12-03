@@ -20,7 +20,6 @@ const appBridge: AppBridgeAPI = {
   save42Credentials: (req: Save42CredentialsRequest) =>
     ipcRenderer.invoke(IPC_CHANNELS.AUTH_42_SAVE_CREDENTIALS, req),
   clear42Credentials: () => ipcRenderer.invoke(IPC_CHANNELS.AUTH_42_CLEAR_CREDENTIALS),
-  getAvatarImage: (url: string) => ipcRenderer.invoke(IPC_CHANNELS.AUTH_42_AVATAR, url),
   getUserCursus: (forceRefresh?: boolean) =>
     ipcRenderer.invoke(IPC_CHANNELS.XP_GET_CURSUS, forceRefresh === true),
   lookupUserCursus: (login: string) => ipcRenderer.invoke(IPC_CHANNELS.XP_LOOKUP_USER, login),
@@ -33,6 +32,7 @@ const appBridge: AppBridgeAPI = {
     ipcRenderer.invoke(IPC_CHANNELS.SALAH_GET_TIMES, settings),
   testSalahNotification: () => ipcRenderer.invoke(IPC_CHANNELS.SALAH_TEST_NOTIFICATION),
   updateTrayStatus: (label: string) => ipcRenderer.send(IPC_CHANNELS.TRAY_UPDATE_STATUS, label),
+  openPgnFile: () => ipcRenderer.invoke(IPC_CHANNELS.PGN_OPEN_FILE),
 };
 
 contextBridge.exposeInMainWorld('appBridge', appBridge);

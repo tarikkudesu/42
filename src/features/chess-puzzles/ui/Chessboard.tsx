@@ -1,7 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js';
 import { BOARD_THEMES } from '../services/puzzleStorage';
-import type { BoardThemeId, PieceSetId } from '../types';
+import type {
+  BoardFrameStyle,
+  BoardSizeId,
+  BoardThemeId,
+  CoordinatePosition,
+  PieceSetId,
+} from '../types';
 import { ChessPieceSvg } from './ChessPieceSvg';
 
 interface ChessboardProps {
@@ -10,11 +16,17 @@ interface ChessboardProps {
   interactive: boolean;
   boardTheme: BoardThemeId;
   pieceSet: PieceSetId;
-  showCoordinates: boolean;
+  boardSize?: BoardSizeId;
+  coordPosition?: CoordinatePosition;
+  frameStyle?: BoardFrameStyle;
+  showCoordinates?: boolean;
   showLegalMoves: boolean;
+  showLastMove?: boolean;
   lastMove?: { from: Square; to: Square } | null;
   hintSquares?: { from?: Square; to?: Square } | null;
   wrongSquare?: Square | null;
+  fitContainer?: boolean;
+  onRenderedSizeChange?: (dims: { width: number; height: number }) => void;
   onMoveAttempt: (from: Square, to: Square, promotion?: PieceSymbol) => void;
 }
 
@@ -33,19 +45,41 @@ const PIECE_NAMES: Record<PieceSymbol, string> = {
   k: 'King',
 };
 
+const BOARD_SIZE_CLASSES: Record<BoardSizeId, string> = {
+  compact: 'max-w-[min(100%,540px)]',
+  standard: 'max-w-[min(100%,76vh,660px)]',
+  large: 'max-w-[min(100%,86vh,800px)]',
+  theater: 'max-w-[min(100%,92vh,880px)]',
+};
+
+const BOARD_MAX_PX: Record<BoardSizeId, number> = {
+  compact: 540,
+  standard: 660,
+  large: 800,
+  theater: 880,
+};
+
 export function Chessboard({
   fen,
   orientation,
   interactive,
   boardTheme,
   pieceSet,
-  showCoordinates,
+  boardSize = 'large',
+  coordPosition,
+  frameStyle = 'framed',
+  showCoordinates = true,
   showLegalMoves,
+  showLastMove = true,
   lastMove,
   hintSquares,
   wrongSquare,
+  fitContainer = false,
+  onRenderedSizeChange,
   onMoveAttempt,
 }: ChessboardProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageDims, setStageDims] = useState<{ width: number; height: number } | null>(null);
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [dragFrom, setDragFrom] = useState<Square | null>(null);
   const [dragOverSquare, setDragOverSquare] = useState<Square | null>(null);
@@ -54,6 +88,33 @@ export function Chessboard({
     to: Square;
     color: Color;
   } | null>(null);
+
+  useEffect(() => {
+    if (!fitContainer) {
+      setStageDims(null);
+      return;
+    }
+    const el = stageRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setStageDims((prev) =>
+          prev &&
+          Math.abs(prev.width - rect.width) < 1 &&
+          Math.abs(prev.height - rect.height) < 1
+            ? prev
+            : { width: rect.width, height: rect.height },
+        );
+      }
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [fitContainer]);
 
   useEffect(() => {
     setSelectedSquare(null);
@@ -73,8 +134,16 @@ export function Chessboard({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [pendingPromotion]);
 
+  const effectiveCoordPos: CoordinatePosition = coordPosition ?? (showCoordinates ? 'inside' : 'hidden');
   const theme = BOARD_THEMES[boardTheme] ?? BOARD_THEMES.parchment;
-  const chess = useMemo(() => new Chess(fen), [fen]);
+  const { chess, isValidFen } = useMemo(() => {
+    try {
+      return { chess: new Chess(fen), isValidFen: true };
+    } catch {
+      return { chess: new Chess(), isValidFen: false };
+    }
+  }, [fen]);
+  const effectiveInteractive = interactive && isValidFen;
   const turn = chess.turn();
   const inCheck = chess.isCheck();
 
@@ -86,13 +155,13 @@ export function Chessboard({
 
   const legalMovesFromSelected = useMemo<Move[]>(() => {
     const activeOrigin = selectedSquare ?? dragFrom;
-    if (!interactive || !activeOrigin) return [];
+    if (!effectiveInteractive || !activeOrigin) return [];
     try {
       return chess.moves({ square: activeOrigin, verbose: true });
     } catch {
       return [];
     }
-  }, [chess, dragFrom, interactive, selectedSquare]);
+  }, [chess, dragFrom, effectiveInteractive, selectedSquare]);
 
   const legalTargetMap = useMemo(() => {
     const map = new Map<Square, Move[]>();
@@ -108,7 +177,7 @@ export function Chessboard({
   const ranks = orientation === 'w' ? RANKS_DESC : RANKS_ASC;
 
   const attemptMoveBetween = (from: Square, to: Square) => {
-    if (!interactive) return;
+    if (!effectiveInteractive) return;
     let candidateMoves: Move[] = [];
     try {
       candidateMoves = chess.moves({ square: from, verbose: true }).filter((m) => m.to === to);
@@ -131,7 +200,7 @@ export function Chessboard({
   };
 
   const handleSquareClick = (square: Square) => {
-    if (!interactive || pendingPromotion) return;
+    if (!effectiveInteractive || pendingPromotion) return;
 
     const piece = chess.get(square);
 
@@ -155,7 +224,7 @@ export function Chessboard({
 
   const handleDragStart = (e: React.DragEvent<HTMLButtonElement>, square: Square) => {
     const piece = chess.get(square);
-    if (!interactive || pendingPromotion || !piece || piece.color !== turn) {
+    if (!effectiveInteractive || pendingPromotion || !piece || piece.color !== turn) {
       e.preventDefault();
       return;
     }
@@ -179,149 +248,212 @@ export function Chessboard({
     attemptMoveBetween(origin, targetSquare);
   };
 
-  return (
-    <div className="relative w-full max-w-[500px] select-none">
+  const isFramed = frameStyle === 'framed' || effectiveCoordPos === 'rim';
+  const showRimCoords = effectiveCoordPos === 'rim';
+  const showInsideCoords = effectiveCoordPos === 'inside';
+
+  const fittedOuterDims = useMemo(() => {
+    if (!fitContainer || !stageDims) return null;
+    const framePad = isFramed ? 36 : 4;
+    const rimW = showRimCoords ? 24 : 0;
+    const rimH = showRimCoords ? 22 : 0;
+    const maxOuter = BOARD_MAX_PX[boardSize];
+    const maxSquareFromW = Math.min(stageDims.width, maxOuter) - framePad - rimW;
+    const maxSquareFromH = stageDims.height - framePad - rimH;
+    const square = Math.max(180, Math.floor(Math.min(maxSquareFromW, maxSquareFromH)));
+    return {
+      width: square + framePad + rimW,
+      height: square + framePad + rimH,
+    };
+  }, [boardSize, fitContainer, isFramed, showRimCoords, stageDims]);
+
+  useEffect(() => {
+    if (fittedOuterDims && onRenderedSizeChange) {
+      onRenderedSizeChange(fittedOuterDims);
+    }
+  }, [fittedOuterDims, onRenderedSizeChange]);
+
+  const boardMarkup = (
+    <div
+      style={fittedOuterDims ? { width: fittedOuterDims.width } : undefined}
+      className={`relative shrink-0 select-none ${
+        fittedOuterDims ? '' : `w-full ${BOARD_SIZE_CLASSES[boardSize]}`
+      }`}
+    >
       <div
-        role="grid"
-        aria-label="Chessboard"
-        className="grid aspect-square w-full grid-cols-8 grid-rows-8 overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-default)]"
+        className={
+          isFramed
+            ? `rounded-[var(--radius-md)] border-2 p-2.5 sm:p-3.5 ${theme.frameClass}`
+            : ''
+        }
       >
-        {ranks.map((rank, rIdx) =>
-          files.map((file, fIdx) => {
-            const square = `${file}${rank}` as Square;
-            const piece = chess.get(square);
-            const isDark = (FILES_ASC.indexOf(file) + Number(rank)) % 2 === 1;
-            const isSelected = selectedSquare === square;
-            const isLastFrom = lastMove?.from === square;
-            const isLastTo = lastMove?.to === square;
-            const isHintFrom = hintSquares?.from === square;
-            const isHintTo = hintSquares?.to === square;
-            const isWrong = wrongSquare === square;
-            const isCheck = checkKingSquare === square;
-            const isDragOver = dragOverSquare === square && legalTargetMap.has(square);
-            const isLegalTarget = legalTargetMap.has(square);
-            const canDrag = Boolean(interactive && !pendingPromotion && piece && piece.color === turn);
+        <div className={showRimCoords ? 'grid grid-cols-[18px_1fr] gap-x-1.5 gap-y-1.5' : ''}>
+          {/* Outer Rim Rank Numbers */}
+          {showRimCoords && (
+            <div
+              aria-hidden="true"
+              className={`grid grid-rows-8 items-center text-center font-mono text-[11px] font-semibold tabular-nums ${theme.rimTextClass}`}
+            >
+              {ranks.map((r) => (
+                <span key={r}>{r}</span>
+              ))}
+            </div>
+          )}
 
-            let squareBgClass = isDark ? theme.darkSquare : theme.lightSquare;
+          {/* 8x8 Board Grid */}
+          <div
+            role="grid"
+            aria-label="Chessboard"
+            className="grid aspect-square w-full grid-cols-8 grid-rows-8 overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-default)]"
+          >
+            {ranks.map((rank, rIdx) =>
+              files.map((file, fIdx) => {
+                const square = `${file}${rank}` as Square;
+                const piece = chess.get(square);
+                const isDark = (FILES_ASC.indexOf(file) + Number(rank)) % 2 === 1;
+                const isSelected = selectedSquare === square;
+                const isLastFrom = showLastMove && lastMove?.from === square;
+                const isLastTo = showLastMove && lastMove?.to === square;
+                const isHintFrom = hintSquares?.from === square;
+                const isHintTo = hintSquares?.to === square;
+                const isWrong = wrongSquare === square;
+                const isCheck = checkKingSquare === square;
+                const isDragOver = dragOverSquare === square && legalTargetMap.has(square);
+                const isLegalTarget = legalTargetMap.has(square);
+                const canDrag = Boolean(
+                  effectiveInteractive && !pendingPromotion && piece && piece.color === turn,
+                );
 
-            if (isSelected) {
-              squareBgClass = theme.selectedSquare;
-            } else if (isLastFrom || isLastTo) {
-              squareBgClass = isDark ? theme.lastDarkSquare : theme.lastLightSquare;
-            }
+                let squareBgClass = isDark ? theme.darkSquare : theme.lightSquare;
 
-            if (isWrong) {
-              squareBgClass = 'bg-[#e8b4b4] dark:bg-[#6e333c]';
-            }
+                if (isSelected) {
+                  squareBgClass = theme.selectedSquare;
+                } else if (isLastFrom || isLastTo) {
+                  squareBgClass = isDark ? theme.lastDarkSquare : theme.lastLightSquare;
+                }
 
-            const coordColorClass = isDark ? theme.coordOnDark : theme.coordOnLight;
+                if (isWrong) {
+                  squareBgClass = 'bg-[#e8b4b4] dark:bg-[#6e333c]';
+                }
 
-            const pieceLabel = piece
-              ? `, ${piece.color === 'w' ? 'White' : 'Black'} ${PIECE_NAMES[piece.type]}`
-              : '';
-            const legalLabel = isLegalTarget ? ', legal move' : '';
+                const coordColorClass = isDark ? theme.coordOnDark : theme.coordOnLight;
 
-            return (
-              <button
-                key={square}
-                type="button"
-                role="gridcell"
-                aria-label={`${square}${pieceLabel}${legalLabel}`}
-                draggable={canDrag}
-                onDragStart={(e) => handleDragStart(e, square)}
-                onDragEnd={handleDragEnd}
-                onDragOver={(e) => {
-                  if (interactive && legalTargetMap.has(square)) {
-                    e.preventDefault();
-                    e.dataTransfer.dropEffect = 'move';
-                    if (dragOverSquare !== square) setDragOverSquare(square);
-                  }
-                }}
-                onDragLeave={() => {
-                  if (dragOverSquare === square) setDragOverSquare(null);
-                }}
-                onDrop={(e) => handleDrop(e, square)}
-                onClick={() => handleSquareClick(square)}
-                className={`relative flex aspect-square w-full items-center justify-center focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus-outline)] ${squareBgClass} ${
-                  canDrag || isLegalTarget ? 'cursor-pointer' : 'cursor-default'
-                }`}
-              >
-                {/* Rank coordinate on left edge */}
-                {showCoordinates && fIdx === 0 && (
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute top-0.5 left-1 font-mono text-[10px] font-semibold leading-none tabular-nums ${coordColorClass}`}
-                  >
-                    {rank}
-                  </span>
-                )}
+                const pieceLabel = piece
+                  ? `, ${piece.color === 'w' ? 'White' : 'Black'} ${PIECE_NAMES[piece.type]}`
+                  : '';
+                const legalLabel = isLegalTarget ? ', legal move' : '';
 
-                {/* File coordinate on bottom edge */}
-                {showCoordinates && rIdx === 7 && (
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute right-1 bottom-0.5 font-mono text-[10px] font-semibold leading-none ${coordColorClass}`}
-                  >
-                    {file}
-                  </span>
-                )}
-
-                {/* King in check indicator */}
-                {isCheck && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0.5 rounded-[4px] border-2 border-[var(--status-danger)]"
-                  />
-                )}
-
-                {/* Hint square border */}
-                {(isHintFrom || isHintTo) && (
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0.5 rounded-[4px] border-2 ${
-                      isHintTo ? 'border-[var(--status-success)]' : 'border-[var(--accent)]'
+                return (
+                  <button
+                    key={square}
+                    type="button"
+                    role="gridcell"
+                    aria-label={`${square}${pieceLabel}${legalLabel}`}
+                    draggable={canDrag}
+                    onDragStart={(e) => handleDragStart(e, square)}
+                    onDragEnd={handleDragEnd}
+                    onDragOver={(e) => {
+                      if (effectiveInteractive && legalTargetMap.has(square)) {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        if (dragOverSquare !== square) setDragOverSquare(square);
+                      }
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverSquare === square) setDragOverSquare(null);
+                    }}
+                    onDrop={(e) => handleDrop(e, square)}
+                    onClick={() => handleSquareClick(square)}
+                    className={`relative flex aspect-square w-full items-center justify-center focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus-outline)] ${squareBgClass} ${
+                      canDrag || isLegalTarget ? 'cursor-pointer' : 'cursor-default'
                     }`}
-                  />
-                )}
+                  >
+                    {showInsideCoords && fIdx === 0 && (
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute top-0.5 left-1 font-mono text-[10px] font-semibold leading-none tabular-nums ${coordColorClass}`}
+                      >
+                        {rank}
+                      </span>
+                    )}
 
-                {/* Drag hover ring */}
-                {isDragOver && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 border-2 border-[var(--text-primary)]"
-                  />
-                )}
+                    {showInsideCoords && rIdx === 7 && (
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute right-1 bottom-0.5 font-mono text-[10px] font-semibold leading-none ${coordColorClass}`}
+                      >
+                        {file}
+                      </span>
+                    )}
 
-                {/* Piece graphic */}
-                {piece && (
-                  <ChessPieceSvg
-                    type={piece.type}
-                    color={piece.color}
-                    pieceSet={pieceSet}
-                    className="pointer-events-none relative z-[1] h-[82%] w-[82%]"
-                  />
-                )}
+                    {isCheck && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0.5 rounded-[4px] border-2 border-[var(--status-danger)]"
+                      />
+                    )}
 
-                {/* Legal destination indicator */}
-                {showLegalMoves && isLegalTarget && !piece && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none relative z-[2] h-3 w-3 rounded-full bg-[#3b4255]/35 dark:bg-[#111726]/45"
-                  />
-                )}
-                {showLegalMoves && isLegalTarget && piece && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-1 z-[2] rounded-full border-[3px] border-[#3b4255]/45 dark:border-[#111726]/55"
-                  />
-                )}
-              </button>
-            );
-          }),
-        )}
+                    {(isHintFrom || isHintTo) && (
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-0.5 rounded-[4px] border-2 ${
+                          isHintTo ? 'border-[var(--status-success)]' : 'border-[var(--accent)]'
+                        }`}
+                      />
+                    )}
+
+                    {isDragOver && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 border-2 border-[var(--text-primary)]"
+                      />
+                    )}
+
+                    {piece && (
+                      <ChessPieceSvg
+                        type={piece.type}
+                        color={piece.color}
+                        pieceSet={pieceSet}
+                        className="pointer-events-none relative z-[1] h-[84%] w-[84%] transition-transform duration-150"
+                      />
+                    )}
+
+                    {showLegalMoves && isLegalTarget && !piece && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none relative z-[2] h-[22%] w-[22%] rounded-full bg-[#3b4255]/35 dark:bg-[#111726]/45"
+                      />
+                    )}
+                    {showLegalMoves && isLegalTarget && piece && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-1 z-[2] rounded-full border-[3px] border-[#3b4255]/45 dark:border-[#111726]/55"
+                      />
+                    )}
+                  </button>
+                );
+              }),
+            )}
+          </div>
+
+          {/* Outer Rim File Letters */}
+          {showRimCoords && (
+            <>
+              <span aria-hidden="true" />
+              <div
+                aria-hidden="true"
+                className={`grid grid-cols-8 text-center font-mono text-[11px] font-semibold uppercase ${theme.rimTextClass}`}
+              >
+                {files.map((f) => (
+                  <span key={f}>{f}</span>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
-      {/* Flat Inline Pawn Promotion Picker */}
+      {/* Inline Pawn Promotion Picker */}
       {pendingPromotion && (
         <div
           role="dialog"
@@ -364,6 +496,19 @@ export function Chessboard({
           </div>
         </div>
       )}
+    </div>
+  );
+
+  if (!fitContainer) {
+    return boardMarkup;
+  }
+
+  return (
+    <div
+      ref={stageRef}
+      className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden"
+    >
+      {boardMarkup}
     </div>
   );
 }

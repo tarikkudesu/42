@@ -1,139 +1,139 @@
 :root {
-	/* Typography Tokens */
-	--font-display: 'Cinzel', 'Source Serif 4', Georgia, serif;
-	--font-serif: 'Cinzel', 'Source Serif 4', Georgia, serif;
-	--font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-	--font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Typography Tokens */
+  --font-display: 'Cinzel', 'Source Serif 4', Georgia, serif;
+  --font-serif: 'Cinzel', 'Source Serif 4', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-	/* 8px Spacing Rhythm */
-	--space-1: 4px;
-	--space-2: 8px;
-	--space-3: 16px;
-	--space-4: 24px;
-	--space-5: 32px;
-	--space-6: 48px;
-	--space-7: 64px;
+  /* 8px Spacing Rhythm */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
 
-	/* Flat Light Surfaces (Warm Parchment & Ivory) */
-	--bg-canvas: #f0e9dc;
-	--bg-surface: #f7f3ea;
-	--bg-elevated: #fbf8f1;
-	--bg-subtle: #e5dcc9;
-	--bg-chip: #f5efe2;
-	--bg-pill-hover: #e8dec8;
-	--bg-hover: #eae1ce;
+  /* Flat Light Surfaces (Warm Parchment & Ivory) */
+  --bg-canvas: #f0e9dc;
+  --bg-surface: #f7f3ea;
+  --bg-elevated: #fbf8f1;
+  --bg-subtle: #e5dcc9;
+  --bg-chip: #f5efe2;
+  --bg-pill-hover: #e8dec8;
+  --bg-hover: #eae1ce;
 
-	/* Flat Sidebar Surface (Slate-Navy) */
-	--bg-sidebar: #3b4255;
-	--bg-sidebar-elevated: #4b546b;
-	--border-sidebar: #5b6378;
-	--text-sidebar: #f5efe2;
-	--text-sidebar-muted: #c9c3b8;
+  /* Flat Sidebar Surface (Slate-Navy) */
+  --bg-sidebar: #3b4255;
+  --bg-sidebar-elevated: #4b546b;
+  --border-sidebar: #5b6378;
+  --text-sidebar: #f5efe2;
+  --text-sidebar-muted: #c9c3b8;
 
-	/* Flat Muted Gold Borders & Rules */
-	--gold: #d3bc8e;
-	--gold-bright: #d3bc8e;
-	--border-default: #d3bc8e;
-	--border-strong: #8b6a32;
-	--border-hairline: #d3bc8e;
-	--border-dashed: #c5ad7c;
-	--line-leader: #b89e69;
-	--node-fill: #d3bc8e;
+  /* Flat Muted Gold Borders & Rules */
+  --gold: #d3bc8e;
+  --gold-bright: #d3bc8e;
+  --border-default: #d3bc8e;
+  --border-strong: #8b6a32;
+  --border-hairline: #d3bc8e;
+  --border-dashed: #c5ad7c;
+  --line-leader: #b89e69;
+  --node-fill: #d3bc8e;
 
-	/* Slate-Navy Text Ink (WCAG AA compliant) */
-	--text-primary: #3b4255;
-	--text-secondary: #51596f;
-	--text-muted: #687085;
+  /* Slate-Navy Text Ink (WCAG AA compliant) */
+  --text-primary: #3b4255;
+  --text-secondary: #51596f;
+  --text-muted: #687085;
 
-	/* Flat Accent & Keyboard Focus */
-	--accent: #82622b;
-	--accent-hover: #674d20;
-	--accent-subtle: #e9dfc9;
-	--accent-contrast: #2f2513;
-	--focus-outline: #3b4255;
+  /* Flat Accent & Keyboard Focus */
+  --accent: #82622b;
+  --accent-hover: #674d20;
+  --accent-subtle: #e9dfc9;
+  --accent-contrast: #2f2513;
+  --focus-outline: #3b4255;
 
-	/* Flat Rarity Accents */
-	--rarity-gold-bg: #ead4aa;
-	--rarity-gold-text: #2e2412;
-	--rarity-violet: #6d4fb2;
-	--rarity-violet-bg: #ebe5f6;
-	--rarity-violet-border: #8d73c9;
+  /* Flat Rarity Accents */
+  --rarity-gold-bg: #d3bc8e;
+  --rarity-gold-text: #2e2412;
+  --rarity-violet: #6d4fb2;
+  --rarity-violet-bg: #ebe5f6;
+  --rarity-violet-border: #8d73c9;
 
-	/* Pattern Tokens (Flat Solid) */
-	--hatch-ink: #c2a76f;
-	--hatch-muted: #e5dcc9;
-	--hatch-accent: #6d4fb2;
-	--hatch-pitch: 5px;
-	--hatch-stroke-width: 1px;
+  /* Pattern Tokens (Flat Solid) */
+  --hatch-ink: #c2a76f;
+  --hatch-muted: #e5dcc9;
+  --hatch-accent: #6d4fb2;
+  --hatch-pitch: 5px;
+  --hatch-stroke-width: 1px;
 
-	/* Semantic Status (Flat, always paired with text labels) */
-	--status-success: #2c6e49;
-	--status-success-bg: #e2eee6;
-	--status-warning: #8f5712;
-	--status-warning-bg: #f3e8d2;
-	--status-danger: #a63434;
-	--status-danger-bg: #f6e3e3;
+  /* Semantic Status (Flat, always paired with text labels) */
+  --status-success: #2c6e49;
+  --status-success-bg: #e2eee6;
+  --status-warning: #8f5712;
+  --status-warning-bg: #f3e8d2;
+  --status-danger: #a63434;
+  --status-danger-bg: #f6e3e3;
 
-	/* Soft Rounded Geometry */
-	--radius-none: 0px;
-	--radius-sm: 8px;
-	--radius-md: 12px;
-	--radius-pill: 9999px;
+  /* Soft Rounded Geometry */
+  --radius-none: 0px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 9999px;
 }
 
 .dark {
-	/* Flat Dark Surfaces (Deep Midnight Navy) */
-	--bg-canvas: #111726;
-	--bg-surface: #182135;
-	--bg-elevated: #1e2840;
-	--bg-subtle: #232f49;
-	--bg-chip: #1e2840;
-	--bg-pill-hover: #293654;
-	--bg-hover: #212c46;
+  /* Flat Dark Surfaces (Deep Midnight Navy) */
+  --bg-canvas: #111726;
+  --bg-surface: #182135;
+  --bg-elevated: #1e2840;
+  --bg-subtle: #232f49;
+  --bg-chip: #1e2840;
+  --bg-pill-hover: #293654;
+  --bg-hover: #212c46;
 
-	/* Flat Dark Sidebar Surface */
-	--bg-sidebar: #0c111d;
-	--bg-sidebar-elevated: #1b2439;
-	--border-sidebar: #3a3846;
-	--text-sidebar: #f2ead9;
-	--text-sidebar-muted: #9ca7c2;
+  /* Flat Dark Sidebar Surface */
+  --bg-sidebar: #0c111d;
+  --bg-sidebar-elevated: #1b2439;
+  --border-sidebar: #3a3846;
+  --text-sidebar: #f2ead9;
+  --text-sidebar-muted: #9ca7c2;
 
-	/* Flat Muted Gold Borders on Midnight Navy */
-	--gold: #d3bc8e;
-	--gold-bright: #d3bc8e;
-	--border-default: #8e7b59;
-	--border-strong: #d3bc8e;
-	--border-hairline: #5b5244;
-	--border-dashed: #7c6d52;
-	--line-leader: #b59d72;
-	--node-fill: #d3bc8e;
+  /* Flat Muted Gold Borders on Midnight Navy */
+  --gold: #d3bc8e;
+  --gold-bright: #d3bc8e;
+  --border-default: #8e7b59;
+  --border-strong: #d3bc8e;
+  --border-hairline: #5b5244;
+  --border-dashed: #7c6d52;
+  --line-leader: #b59d72;
+  --node-fill: #d3bc8e;
 
-	--text-primary: #f2ece0;
-	--text-secondary: #cbc3b4;
-	--text-muted: #98a2ba;
+  --text-primary: #f2ece0;
+  --text-secondary: #cbc3b4;
+  --text-muted: #98a2ba;
 
-	--accent: #d3bc8e;
-	--accent-hover: #e3cea4;
-	--accent-subtle: #262b38;
-	--accent-contrast: #111726;
-	--focus-outline: #d3bc8e;
+  --accent: #d3bc8e;
+  --accent-hover: #e3cea4;
+  --accent-subtle: #262b38;
+  --accent-contrast: #111726;
+  --focus-outline: #d3bc8e;
 
-	/* Flat Rarity Accents (Dark Mode) */
-	--rarity-gold-bg: #ead4aa;
-	--rarity-gold-text: #1c160b;
-	--rarity-violet: #b9a1ff;
-	--rarity-violet-bg: #272442;
-	--rarity-violet-border: #826cc2;
+  /* Flat Rarity Accents (Dark Mode) */
+  --rarity-gold-bg: #d3bc8e;
+  --rarity-gold-text: #1c160b;
+  --rarity-violet: #b9a1ff;
+  --rarity-violet-bg: #272442;
+  --rarity-violet-border: #826cc2;
 
-	/* Pattern Tokens (Flat Solid) */
-	--hatch-ink: #d3bc8e;
-	--hatch-muted: #232f49;
-	--hatch-accent: #b9a1ff;
+  /* Pattern Tokens (Flat Solid) */
+  --hatch-ink: #d3bc8e;
+  --hatch-muted: #232f49;
+  --hatch-accent: #b9a1ff;
 
-	--status-success: #6ee7a8;
-	--status-success-bg: #173329;
-	--status-warning: #f6c76b;
-	--status-warning-bg: #362c1c;
-	--status-danger: #fca5a5;
-	--status-danger-bg: #381e24;
+  --status-success: #6ee7a8;
+  --status-success-bg: #173329;
+  --status-warning: #f6c76b;
+  --status-warning-bg: #362c1c;
+  --status-danger: #fca5a5;
+  --status-danger-bg: #381e24;
 }

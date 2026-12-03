@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import type { Auth42Status, FortyTwoCursusSnapshot, FortyTwoUserProjectRecord } from '../../../shared/ipc/channels';
 import { getAppBridge } from '../../../shared/services/bridge';
-import { useAvatarImage } from '../../../shared/services/avatar';
 import { Button, Card, CardHeader, DiamondBullet, PageHeader, StatusTag } from '../../../shared/ui';
 import {
 	buildCalculatorSimulation,
@@ -61,7 +60,6 @@ export function XpRncpPage({
 	const [expandedRncpIds, setExpandedRncpIds] = useState<Record<string, boolean>>({});
 	const [showBaseXpCol, setShowBaseXpCol] = useState(true);
 	const [avatarFailed, setAvatarFailed] = useState(false);
-	const avatarImage = useAvatarImage(remoteCursus?.avatarUrl || authStatus.avatarUrl);
 
 	useEffect(() => {
 		setAvatarFailed(false);
@@ -377,9 +375,9 @@ export function XpRncpPage({
 				<Card className="p-4">
 					<div className="flex flex-wrap items-center justify-between gap-4">
 						<div className="flex items-center gap-3">
-							{avatarImage && !avatarFailed ? (
+							{(remoteCursus.avatarUrl || authStatus.avatarUrl) && !avatarFailed ? (
 								<img
-									src={avatarImage}
+									src={remoteCursus.avatarUrl || authStatus.avatarUrl || ''}
 									alt={displayedLogin || '42 student'}
 									referrerPolicy="no-referrer"
 									onError={() => setAvatarFailed(true)}
@@ -571,7 +569,9 @@ export function XpRncpPage({
 							type="button"
 							onClick={() => setActiveTab(tab.id)}
 							className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-1.5 font-sans text-xs font-semibold tracking-wide ${
-								active ? 'rarity-gold-badge' : 'cream-pill'
+								active
+									? 'rarity-gold-badge'
+									: 'cream-pill'
 							}`}
 						>
 							{active && <DiamondBullet accent size={7} />}
@@ -742,7 +742,9 @@ export function XpRncpPage({
 										type="button"
 										onClick={() => setState((prev) => ({ ...prev, selectedTitleIndex: idx }))}
 										className={`cursor-pointer rounded-full px-3.5 py-1.5 font-sans text-xs font-semibold ${
-											active ? 'rarity-gold-badge' : 'cream-pill'
+											active
+												? 'rarity-gold-badge'
+												: 'cream-pill'
 										}`}
 									>
 										{t.type.toUpperCase()} · {t.title}
@@ -750,7 +752,9 @@ export function XpRncpPage({
 								);
 							})}
 						</div>
-						<StatusTag tone={titleProgress.isComplete ? (titleProgress.completedViaSimulation ? 'violet' : 'gold') : 'neutral'}>
+						<StatusTag
+							tone={titleProgress.isComplete ? (titleProgress.completedViaSimulation ? 'violet' : 'gold') : 'neutral'}
+						>
 							{titleProgress.isComplete
 								? titleProgress.completedViaSimulation
 									? 'Simulated'
@@ -873,7 +877,9 @@ export function XpRncpPage({
 									<div className="border-b border-[var(--border-default)] p-4">
 										<div className="flex items-center justify-between gap-2">
 											<span className="text-sm font-semibold text-[var(--text-primary)]">{opt.title}</span>
-											<StatusTag tone={opt.isComplete ? (opt.completedViaSimulation ? 'violet' : 'gold') : 'neutral'}>
+											<StatusTag
+												tone={opt.isComplete ? (opt.completedViaSimulation ? 'violet' : 'gold') : 'neutral'}
+											>
 												{opt.isComplete ? (opt.completedViaSimulation ? 'Simulated' : 'Complete') : 'Pending'}
 											</StatusTag>
 										</div>
@@ -1357,10 +1363,7 @@ function RequirementMetric({
 				{totalValue} / {required}
 			</p>
 			<div className="relative mt-2 h-2 w-full overflow-hidden rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-				<div
-					className="absolute inset-y-0 left-0 rounded-full bg-[var(--rarity-violet)] opacity-50"
-					style={{ width: `${simPct}%` }}
-				/>
+				<div className="absolute inset-y-0 left-0 rounded-full bg-[var(--rarity-violet)] opacity-50" style={{ width: `${simPct}%` }} />
 				<div
 					className="absolute inset-y-0 left-0 rounded-full"
 					style={{

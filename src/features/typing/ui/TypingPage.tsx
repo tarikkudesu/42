@@ -280,9 +280,9 @@ export function TypingPage() {
   const promptChars = useMemo(() => wordChunk.split(''), [wordChunk]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10 pb-10">
+    <div className="flex h-full min-h-0 flex-col gap-5 overflow-hidden">
       {/* Minimal Header & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-3">
         <div className="flex flex-wrap items-center gap-5">
           <h1 className="font-serif text-xl font-semibold tracking-wide text-[var(--text-primary)]">
             Typing
@@ -349,7 +349,7 @@ export function TypingPage() {
 
       {/* Main Open Typing Area or Results */}
       {phase !== 'finished' ? (
-        <section className="space-y-4 py-4">
+        <section className="shrink-0 space-y-3 py-2">
           {/* Quiet single-line status / live stats */}
           <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-[var(--text-muted)] tabular-nums">
             <div className="flex items-center gap-5">
@@ -385,7 +385,7 @@ export function TypingPage() {
             onBlur={() => setFocused(false)}
             onKeyDown={handlePromptKeyDown}
             onClick={() => promptRef.current?.focus()}
-            className="min-h-[150px] cursor-text py-3 font-mono text-xl leading-[1.9] tracking-wide break-words select-none focus:outline-none lg:text-2xl"
+            className="min-h-[128px] max-h-[210px] cursor-text overflow-y-auto py-2 font-mono text-xl leading-[1.85] tracking-wide break-words select-none focus:outline-none lg:text-2xl"
           >
             {promptChars.map((expectedChar, idx) => {
               const isTyped = idx < typedChunk.length;
@@ -418,9 +418,9 @@ export function TypingPage() {
       ) : (
         results &&
         replay && (
-          <section className="space-y-8 py-2">
+          <section className="shrink-0 space-y-4 py-1">
             {/* Clean Open Results Strip */}
-            <div className="grid grid-cols-2 gap-6 border-b border-[var(--border-hairline)] pb-6 sm:grid-cols-6">
+            <div className="grid grid-cols-2 gap-4 border-b border-[var(--border-hairline)] pb-4 sm:grid-cols-6">
               <div>
                 <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">
                   WPM
@@ -492,7 +492,7 @@ export function TypingPage() {
               {replay.typedHistory.length === 0 ? (
                 <p className="text-sm text-[var(--text-muted)]">No characters typed before timer ended.</p>
               ) : (
-                <div className="font-mono text-base leading-relaxed break-words">
+                <div className="max-h-[112px] overflow-y-auto font-mono text-sm leading-relaxed break-words">
                   {replay.typedHistory.split('').map((typedChar, idx) => {
                     const expectedChar = replay.wordHistory[idx] ?? '';
                     const ok = expectedChar === typedChar;
@@ -519,8 +519,8 @@ export function TypingPage() {
       )}
 
       {/* Flat Borderless History Table */}
-      <section className="space-y-3 pt-2">
-        <div className="flex items-center justify-between">
+      <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pt-1">
+        <div className="flex shrink-0 items-center justify-between">
           <h2 className="font-serif text-sm font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
             Recent Sessions
           </h2>
@@ -534,12 +534,14 @@ export function TypingPage() {
             </button>
           )}
         </div>
-        <DataTable
-          columns={historyColumns}
-          rows={historyLog}
-          rowKey={(row) => row.id}
-          emptyMessage="Complete a test above to log your WPM and accuracy."
-        />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <DataTable
+            columns={historyColumns}
+            rows={historyLog}
+            rowKey={(row) => row.id}
+            emptyMessage="Complete a test above to log your WPM and accuracy."
+          />
+        </div>
       </section>
     </div>
   );
