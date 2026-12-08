@@ -2,7 +2,7 @@
 
 > the app has been closed sourced. old releases are no longer available
 
-A 42 Desktop dashboard combining four tools into one unified interface:
+A 42 Desktop dashboard combining multiple tools into one unified interface:
 
 1. **XP Calculator & RNCP Dashboard**
 2. **42 Profile Viewer**
