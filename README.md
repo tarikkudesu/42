@@ -16,7 +16,7 @@ A 42 Desktop dashboard combining multiple tools into one unified interface:
 
 # Install 42 - V2.5.0 - Custom UI
 
-Use with your own 42 API keys, comfigurable from the in app settings.
+Use with your own 42 API keys, configurable from the in app settings.
 
 ```bash
 curl -fsSL https://github.com/tarikkudesu/42/releases/download/2.5.0/42 -o 42 && chmod +x ./42
@@ -27,7 +27,7 @@ curl -fsSL https://github.com/tarikkudesu/42/releases/download/2.5.0/42 -o 42 &&
 
 # Install 42 - V1.0.0 - Minimal UI
 
-Use with your own 42 API keys, comfigurable from the in app settings.
+Use with your own 42 API keys, configurable from the in app settings.
 
 ```bash
 curl -fsSL https://github.com/tarikkudesu/42/releases/download/1.0.0/42 -o 42 && chmod +x ./42
