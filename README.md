@@ -9,7 +9,7 @@ A 42 Desktop dashboard combining four tools into one unified interface:
 3. **42 Leaderboard**
 4. **42 Cluster**
 5. **Stockfish Chess Trial**
-6. **Chess Puzzle Chanmber**
+6. **Chess Puzzle Chamber**
 7. **Primotype**
 8. **Session Cleaner**
 9. **Salah Reminders**
