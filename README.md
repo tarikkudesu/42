@@ -1,4 +1,4 @@
-# Your 42 companion — Desktop Suite
+# Your 42 companion — Desktop Suite - Linux + Windows
 
 > the app has been closed sourced. old releases are no longer available
 
