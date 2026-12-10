@@ -14,12 +14,12 @@ A 42 Desktop dashboard combining multiple tools into one unified interface:
 8. **Session Cleaner**
 9. **Salah Reminders**
 
-# Install 42 - V2.5.0 - Custom UI
+# Install 42 - V2.5.1 - Custom UI
 
 Use with your own 42 API keys, configurable from the in app settings.
 
 ```bash
-curl -fsSL https://github.com/tarikkudesu/42/releases/download/2.5.0/42 -o 42 && chmod +x ./42
+curl -fsSL https://github.com/tarikkudesu/42/releases/download/2.5.1/42 -o 42 && chmod +x ./42
 ./42
 ```
 
